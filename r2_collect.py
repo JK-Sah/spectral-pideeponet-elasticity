@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+r2_collect.py
+
+Turn the R2 run files into the numbers the revised paper and letter quote.
+
+  * residual weight per model configuration: the grid value with the lowest
+    mean validation error over the seeds (edge optima are flagged, as in R1);
+  * test error at that weight: mean and standard deviation over seeds, with
+    selected epochs, stop reasons, subnormal fractions and boundary error;
+  * referee comment 2: plain branch, field loss vs standardized-coefficient
+    loss, with and without the residual;
+  * referee comment 3: anchored branch -- how often epoch 0 (the closed form)
+    is the selected checkpoint, at each learning rate; heterogeneous
+    least-squares initialization error; cosine-mode and CNN-encoder variants;
+  * referee comment 4: paired comparison of the learned operators and
+    POD-Galerkin on the 397 common finite-strain test cases (per-case
+    differences, win fractions, bootstrap 95 % interval of the mean difference);
+  * the Darcy validation of the FNO.
+
+    python r2_collect.py --runs results_revision/r2 --out results_revision/r2/summary.json
+"""
+import argparse, json, glob
+from collections import defaultdict
+from pathlib import Path
+import numpy as np
+
+
+def load(pattern):
+    out = []
+    for p in sorted(glob.glob(pattern)):
+        try:
+            r = json.loads(Path(p).read_text()); r["_file"] = Path(p).name; out.append(r)
+        except Exception:
+            pass
+    return out
+
+
+def ms(xs):
+    xs = [x for x in xs if x is not None]
+    return (float(np.mean(xs)), float(np.std(xs)), len(xs)) if xs else (None, None, 0)
+
+
+def select(groups, val_key, test_fn):
+    """groups: {config: {w: [runs]}} -> per config, the weight with the lowest
+    mean validation error and the test statistics there."""
+    res = {}
+    for cfg, by_w in sorted(groups.items()):
+        ws = sorted(by_w, key=float)
+        vals = {w: ms([r[val_key] for r in by_w[w]])[0] for w in ws}
+        w_star = min(ws, key=lambda w: vals[w] if vals[w] is not None else 9e9)
+        runs = by_w[w_star]
+        t = ms([test_fn(r) for r in runs])
+        res[cfg] = dict(w_star=float(w_star), edge=(w_star == ws[-1] and len(ws) > 1),
+                        val_by_w={str(w): vals[w] for w in ws},
+                        test_by_w={str(w): ms([test_fn(r) for r in by_w[w]])[0] for w in ws},
+                        test_mean=t[0], test_std=t[1], n_seeds=t[2],
+                        per_seed=[test_fn(r) for r in runs],
+                        selected_epochs=[r.get("selected_epoch") for r in runs],
+                        epochs_run=[r.get("epochs_run") for r in runs],
+                        stop=[r.get("stop_reason") for r in runs],
+                        subnormal=[r.get("subnormal_fraction") for r in runs],
+                        files=[r["_file"] for r in runs])
+    return res
+
+
+def linear(d):
+    runs = load(f"{d}/linear/*.json")
+    g = defaultdict(lambda: defaultdict(list)); lrs = defaultdict(list)
+    for r in runs:
+        a = r["args"]
+        key = f"{a['model']}|{a['loss']}|M{a['trunk']}" + (f"|wd{a['fno_width']}md{a['fno_modes']}" if a["model"] == "fno" else "")
+        if a["model"] == "anchored" and float(a["lr"]) != 1e-3:
+            lrs[f"anchored|lr{a['lr']}|M{a['trunk']}"].append(r); continue
+        g[key][a["w_pde"]].append(r)
+    sel = select(g, "val_error", lambda r: r["test"]["disp_l2"])
+    for cfg, s in sel.items():          # extra metrics at the selected weight
+        rs = g[cfg][s["w_star"]] if s["w_star"] in g[cfg] else g[cfg][[w for w in g[cfg] if float(w) == s["w_star"]][0]]
+        for k in ("strain_l2", "stress_l2", "energy_err", "pde_mse", "boundary_violation"):
+            s[k] = ms([r["test"].get(k) for r in rs])[0]
+        s["n_params"] = rs[0].get("n_params")
+    anch = {}
+    for k, rs in lrs.items():
+        anch[k] = dict(test=ms([r["test"]["disp_l2"] for r in rs]),
+                       selected_epochs=[r["selected_epoch"] for r in rs],
+                       epoch0_selected=sum(r["selected_epoch"] == 0 for r in rs), n=len(rs))
+    for cfg, s in sel.items():
+        if cfg.startswith("anchored"):
+            s["epoch0_selected"] = sum(e == 0 for e in s["selected_epochs"])
+    return dict(selection=sel, anchored_lr=anch, n_runs=len(runs))
+
+
+def hetero(d):
+    runs = load(f"{d}/hetero/*.json")
+    g = defaultdict(lambda: defaultdict(list))
+    for r in runs:
+        a = r["args"]; field = "rough" if "rough" in a["data"] else "smooth"
+        key = f"{field}|{a['model']}|M{a['trunk']}|P{a['cos_modes']}" if a["model"] != "fno" else f"{field}|fno"
+        g[key][a["w_pde"]].append(r)
+    sel = select(g, "val_error", lambda r: r["test"]["rel_l2_u"])
+    for cfg, s in sel.items():
+        rs = [r for w, rr in g[cfg].items() if float(w) == s["w_star"] for r in rr]
+        if "anchored" in cfg:
+            s["ls_init_test"] = ms([r.get("ls_init_test_error") for r in rs])
+            s["ls_init_val"] = ms([r.get("init_val_error") for r in rs])
+            s["epoch0_selected"] = sum(r["selected_epoch"] == 0 for r in rs)
+        for k in ("rel_l2_strain", "rel_l2_stress", "rel_energy", "residual_mse"):
+            s[k] = ms([r["test"].get(k) for r in rs])[0]
+        s["n_params"] = rs[0].get("n_params")
+    return dict(selection=sel, n_runs=len(runs))
+
+
+def paired(e_a, e_b, n_boot=10000, seed=0):
+    """Paired comparison over cases where both converged: d = e_a - e_b."""
+    a, b = np.array(e_a, dtype=float), np.array(e_b, dtype=float)
+    ok = np.isfinite(a) & np.isfinite(b)
+    dlt = a[ok] - b[ok]
+    rng = np.random.default_rng(seed)
+    boots = np.array([rng.choice(dlt, dlt.size).mean() for _ in range(n_boot)])
+    return dict(n=int(ok.sum()), mean_diff=float(dlt.mean()), median_diff=float(np.median(dlt)),
+                ci95=[float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))],
+                frac_a_better=float(np.mean(dlt < 0)), frac_b_better=float(np.mean(dlt > 0)),
+                quantiles={str(q): float(np.percentile(dlt, q)) for q in (5, 25, 50, 75, 95)})
+
+
+def nonlinear(d):
+    runs = load(f"{d}/nonlinear/nl_*.json")
+    by = defaultdict(list)
+    for r in runs:
+        by[r["args"]["model"]].append(r)
+    out = {m: dict(test=ms([r["test_error"] for r in rs]), per_seed=[r["test_error"] for r in rs],
+                   selected_epochs=[r["selected_epoch"] for r in rs], stop=[r["stop_reason"] for r in rs])
+           for m, rs in by.items()}
+    cl = Path(f"{d}/nonlinear/classical_r2.json")
+    if cl.exists():
+        c = json.loads(cl.read_text())
+        out["classical"] = dict(n_snapshots=c["pod"]["n_snapshots"],
+                                rank_sweep=[dict(r=x["r"], val=x["val"]["err_mean"], test=x["test"]["err_mean"],
+                                                 test_div=x["test"]["n_diverged"], ms=x["time"]["median_ms"])
+                                            for x in c["rank_sweep"]],
+                                increments={k: {n0: dict(err=v["test"]["err_mean"], div=v["test"]["n_diverged"],
+                                                         no_restart=v["test"]["converged_without_restart"],
+                                                         newton=v["test"]["newton_iters_mean"],
+                                                         ms=v["time"]["median_ms"]) for n0, v in d_.items()}
+                                            for k, d_ in c["load_increments"].items()})
+        pod = {x["r"]: [np.nan if e is None else e for e in x["test"]["per_case"]] for x in c["rank_sweep"]}
+        pairs = {}
+        for m, rs in by.items():
+            per_case_mean = np.mean([r["per_case_test_error"] for r in rs], 0)
+            for r_ in sorted(pod):
+                pairs[f"{m}_seedmean_vs_pod_r{r_}"] = paired(per_case_mean, pod[r_])
+            for r in rs:
+                pairs[f"{m}_s{r['args']['seed']}_vs_pod_r32"] = paired(r["per_case_test_error"], pod.get(32, []))
+        out["paired"] = pairs
+    return out
+
+
+def darcy(d):
+    return {Path(r["_file"]).stem: dict(final_test=r["final_test_rel_l2"], published=r["published"],
+                                        n_params=r["n_params"], minutes=r["minutes"])
+            for r in load(f"{d}/darcy/*.json")}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", default="results_revision/r2")
+    ap.add_argument("--out", default="results_revision/r2/summary.json")
+    a = ap.parse_args()
+    S = dict(linear=linear(a.runs), hetero=hetero(a.runs), nonlinear=nonlinear(a.runs), darcy=darcy(a.runs))
+    Path(a.out).write_text(json.dumps(S, indent=1))
+    for part in ("linear", "hetero"):
+        print(f"== {part} ({S[part]['n_runs']} runs)")
+        for cfg, s in S[part]["selection"].items():
+            print(f"  {cfg:40s} w*={s['w_star']:<6g}{' EDGE' if s['edge'] else '':5s} test "
+                  f"{s['test_mean'] if s['test_mean'] is None else round(s['test_mean'], 5)} +/- "
+                  f"{s['test_std'] if s['test_std'] is None else round(s['test_std'], 5)} (n={s['n_seeds']}) "
+                  f"ep*={s['selected_epochs']}")
+    for k, v in S["linear"]["anchored_lr"].items():
+        print(f"  {k}: test {v['test']} epoch0 selected {v['epoch0_selected']}/{v['n']}")
+    print("== nonlinear", {k: v.get("test") for k, v in S["nonlinear"].items() if k not in ("classical", "paired")})
+    print("== darcy", S["darcy"])
+    print("wrote", a.out)
+
+
+if __name__ == "__main__":
+    main()
