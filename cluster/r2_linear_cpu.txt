@@ -1,117 +1,117 @@
-plain coef_std 16 0 1e-3 42
-plain coef_std 16 0 1e-3 43
-plain coef_std 16 0 1e-3 44
-plain coef_std 16 1e-3 1e-3 42
-plain coef_std 16 1e-3 1e-3 43
-plain coef_std 16 1e-3 1e-3 44
-plain coef_std 16 1e-2 1e-3 42
-plain coef_std 16 1e-2 1e-3 43
-plain coef_std 16 1e-2 1e-3 44
-plain coef_std 16 1e-1 1e-3 42
-plain coef_std 16 1e-1 1e-3 43
-plain coef_std 16 1e-1 1e-3 44
-plain coef_std 16 1 1e-3 42
-plain coef_std 16 1 1e-3 43
-plain coef_std 16 1 1e-3 44
-plain coef_std 16 10 1e-3 42
-plain coef_std 16 10 1e-3 43
-plain coef_std 16 10 1e-3 44
-plain field 16 0 1e-3 42
-plain field 16 0 1e-3 43
-plain field 16 0 1e-3 44
-plain field 16 1e-3 1e-3 42
-plain field 16 1e-3 1e-3 43
-plain field 16 1e-3 1e-3 44
-plain field 16 1e-2 1e-3 42
-plain field 16 1e-2 1e-3 43
-plain field 16 1e-2 1e-3 44
-plain field 16 1e-1 1e-3 42
-plain field 16 1e-1 1e-3 43
-plain field 16 1e-1 1e-3 44
-plain field 16 1 1e-3 42
-plain field 16 1 1e-3 43
-plain field 16 1 1e-3 44
-plain field 16 10 1e-3 42
-plain field 16 10 1e-3 43
-plain field 16 10 1e-3 44
-plain coef_std 32 0 1e-3 42
-plain coef_std 32 0 1e-3 43
-plain coef_std 32 0 1e-3 44
-plain coef_std 32 1e-2 1e-3 42
-plain coef_std 32 1e-2 1e-3 43
-plain coef_std 32 1e-2 1e-3 44
-plain coef_std 32 1e-1 1e-3 42
-plain coef_std 32 1e-1 1e-3 43
-plain coef_std 32 1e-1 1e-3 44
-plain coef_std 32 1 1e-3 42
-plain coef_std 32 1 1e-3 43
-plain coef_std 32 1 1e-3 44
-plain coef_std 32 10 1e-3 42
-plain coef_std 32 10 1e-3 43
-plain coef_std 32 10 1e-3 44
-anchored coef_std 32 0 1e-3 42
-anchored coef_std 32 0 1e-3 43
-anchored coef_std 32 0 1e-3 44
-anchored coef_std 32 1e-2 1e-3 42
-anchored coef_std 32 1e-2 1e-3 43
-anchored coef_std 32 1e-2 1e-3 44
-anchored coef_std 32 1e-1 1e-3 42
-anchored coef_std 32 1e-1 1e-3 43
-anchored coef_std 32 1e-1 1e-3 44
-anchored coef_std 32 1 1e-3 42
-anchored coef_std 32 1 1e-3 43
-anchored coef_std 32 1 1e-3 44
-anchored coef_std 32 10 1e-3 42
-anchored coef_std 32 10 1e-3 43
-anchored coef_std 32 10 1e-3 44
-plain coef_std 64 0 1e-3 42
-plain coef_std 64 0 1e-3 43
-plain coef_std 64 0 1e-3 44
-plain coef_std 64 1e-2 1e-3 42
-plain coef_std 64 1e-2 1e-3 43
-plain coef_std 64 1e-2 1e-3 44
-plain coef_std 64 1e-1 1e-3 42
-plain coef_std 64 1e-1 1e-3 43
-plain coef_std 64 1e-1 1e-3 44
-plain coef_std 64 1 1e-3 42
-plain coef_std 64 1 1e-3 43
-plain coef_std 64 1 1e-3 44
-plain coef_std 64 10 1e-3 42
-plain coef_std 64 10 1e-3 43
-plain coef_std 64 10 1e-3 44
-anchored coef_std 64 0 1e-3 42
-anchored coef_std 64 0 1e-3 43
-anchored coef_std 64 0 1e-3 44
-anchored coef_std 64 1e-2 1e-3 42
-anchored coef_std 64 1e-2 1e-3 43
-anchored coef_std 64 1e-2 1e-3 44
-anchored coef_std 64 1e-1 1e-3 42
-anchored coef_std 64 1e-1 1e-3 43
-anchored coef_std 64 1e-1 1e-3 44
-anchored coef_std 64 1 1e-3 42
-anchored coef_std 64 1 1e-3 43
-anchored coef_std 64 1 1e-3 44
-anchored coef_std 64 10 1e-3 42
-anchored coef_std 64 10 1e-3 43
-anchored coef_std 64 10 1e-3 44
-anchored coef_std 16 0 1e-3 42
-anchored coef_std 16 0 1e-3 43
-anchored coef_std 16 0 1e-3 44
-anchored coef_std 16 1e-3 1e-3 42
-anchored coef_std 16 1e-3 1e-3 43
-anchored coef_std 16 1e-3 1e-3 44
-anchored coef_std 16 1e-2 1e-3 42
-anchored coef_std 16 1e-2 1e-3 43
-anchored coef_std 16 1e-2 1e-3 44
-anchored coef_std 16 1e-1 1e-3 42
-anchored coef_std 16 1e-1 1e-3 43
-anchored coef_std 16 1e-1 1e-3 44
-anchored coef_std 16 1 1e-3 42
-anchored coef_std 16 1 1e-3 43
-anchored coef_std 16 1 1e-3 44
-anchored coef_std 16 0 1e-4 42
-anchored coef_std 16 0 1e-4 43
-anchored coef_std 16 0 1e-4 44
-anchored coef_std 16 0 1e-5 42
-anchored coef_std 16 0 1e-5 43
-anchored coef_std 16 0 1e-5 44
+plain_coef_std_M16_w0_s42 plain coef_std 16 0 1e-3 42
+plain_coef_std_M16_w0_s43 plain coef_std 16 0 1e-3 43
+plain_coef_std_M16_w0_s44 plain coef_std 16 0 1e-3 44
+plain_coef_std_M16_w1e-3_s42 plain coef_std 16 1e-3 1e-3 42
+plain_coef_std_M16_w1e-3_s43 plain coef_std 16 1e-3 1e-3 43
+plain_coef_std_M16_w1e-3_s44 plain coef_std 16 1e-3 1e-3 44
+plain_coef_std_M16_w1e-2_s42 plain coef_std 16 1e-2 1e-3 42
+plain_coef_std_M16_w1e-2_s43 plain coef_std 16 1e-2 1e-3 43
+plain_coef_std_M16_w1e-2_s44 plain coef_std 16 1e-2 1e-3 44
+plain_coef_std_M16_w1e-1_s42 plain coef_std 16 1e-1 1e-3 42
+plain_coef_std_M16_w1e-1_s43 plain coef_std 16 1e-1 1e-3 43
+plain_coef_std_M16_w1e-1_s44 plain coef_std 16 1e-1 1e-3 44
+plain_coef_std_M16_w1_s42 plain coef_std 16 1 1e-3 42
+plain_coef_std_M16_w1_s43 plain coef_std 16 1 1e-3 43
+plain_coef_std_M16_w1_s44 plain coef_std 16 1 1e-3 44
+plain_coef_std_M16_w10_s42 plain coef_std 16 10 1e-3 42
+plain_coef_std_M16_w10_s43 plain coef_std 16 10 1e-3 43
+plain_coef_std_M16_w10_s44 plain coef_std 16 10 1e-3 44
+plain_field_M16_w0_s42 plain field 16 0 1e-3 42
+plain_field_M16_w0_s43 plain field 16 0 1e-3 43
+plain_field_M16_w0_s44 plain field 16 0 1e-3 44
+plain_field_M16_w1e-3_s42 plain field 16 1e-3 1e-3 42
+plain_field_M16_w1e-3_s43 plain field 16 1e-3 1e-3 43
+plain_field_M16_w1e-3_s44 plain field 16 1e-3 1e-3 44
+plain_field_M16_w1e-2_s42 plain field 16 1e-2 1e-3 42
+plain_field_M16_w1e-2_s43 plain field 16 1e-2 1e-3 43
+plain_field_M16_w1e-2_s44 plain field 16 1e-2 1e-3 44
+plain_field_M16_w1e-1_s42 plain field 16 1e-1 1e-3 42
+plain_field_M16_w1e-1_s43 plain field 16 1e-1 1e-3 43
+plain_field_M16_w1e-1_s44 plain field 16 1e-1 1e-3 44
+plain_field_M16_w1_s42 plain field 16 1 1e-3 42
+plain_field_M16_w1_s43 plain field 16 1 1e-3 43
+plain_field_M16_w1_s44 plain field 16 1 1e-3 44
+plain_field_M16_w10_s42 plain field 16 10 1e-3 42
+plain_field_M16_w10_s43 plain field 16 10 1e-3 43
+plain_field_M16_w10_s44 plain field 16 10 1e-3 44
+plain_coef_std_M32_w0_s42 plain coef_std 32 0 1e-3 42
+plain_coef_std_M32_w0_s43 plain coef_std 32 0 1e-3 43
+plain_coef_std_M32_w0_s44 plain coef_std 32 0 1e-3 44
+plain_coef_std_M32_w1e-2_s42 plain coef_std 32 1e-2 1e-3 42
+plain_coef_std_M32_w1e-2_s43 plain coef_std 32 1e-2 1e-3 43
+plain_coef_std_M32_w1e-2_s44 plain coef_std 32 1e-2 1e-3 44
+plain_coef_std_M32_w1e-1_s42 plain coef_std 32 1e-1 1e-3 42
+plain_coef_std_M32_w1e-1_s43 plain coef_std 32 1e-1 1e-3 43
+plain_coef_std_M32_w1e-1_s44 plain coef_std 32 1e-1 1e-3 44
+plain_coef_std_M32_w1_s42 plain coef_std 32 1 1e-3 42
+plain_coef_std_M32_w1_s43 plain coef_std 32 1 1e-3 43
+plain_coef_std_M32_w1_s44 plain coef_std 32 1 1e-3 44
+plain_coef_std_M32_w10_s42 plain coef_std 32 10 1e-3 42
+plain_coef_std_M32_w10_s43 plain coef_std 32 10 1e-3 43
+plain_coef_std_M32_w10_s44 plain coef_std 32 10 1e-3 44
+anchored_coef_std_M32_w0_s42 anchored coef_std 32 0 1e-3 42
+anchored_coef_std_M32_w0_s43 anchored coef_std 32 0 1e-3 43
+anchored_coef_std_M32_w0_s44 anchored coef_std 32 0 1e-3 44
+anchored_coef_std_M32_w1e-2_s42 anchored coef_std 32 1e-2 1e-3 42
+anchored_coef_std_M32_w1e-2_s43 anchored coef_std 32 1e-2 1e-3 43
+anchored_coef_std_M32_w1e-2_s44 anchored coef_std 32 1e-2 1e-3 44
+anchored_coef_std_M32_w1e-1_s42 anchored coef_std 32 1e-1 1e-3 42
+anchored_coef_std_M32_w1e-1_s43 anchored coef_std 32 1e-1 1e-3 43
+anchored_coef_std_M32_w1e-1_s44 anchored coef_std 32 1e-1 1e-3 44
+anchored_coef_std_M32_w1_s42 anchored coef_std 32 1 1e-3 42
+anchored_coef_std_M32_w1_s43 anchored coef_std 32 1 1e-3 43
+anchored_coef_std_M32_w1_s44 anchored coef_std 32 1 1e-3 44
+anchored_coef_std_M32_w10_s42 anchored coef_std 32 10 1e-3 42
+anchored_coef_std_M32_w10_s43 anchored coef_std 32 10 1e-3 43
+anchored_coef_std_M32_w10_s44 anchored coef_std 32 10 1e-3 44
+plain_coef_std_M64_w0_s42 plain coef_std 64 0 1e-3 42
+plain_coef_std_M64_w0_s43 plain coef_std 64 0 1e-3 43
+plain_coef_std_M64_w0_s44 plain coef_std 64 0 1e-3 44
+plain_coef_std_M64_w1e-2_s42 plain coef_std 64 1e-2 1e-3 42
+plain_coef_std_M64_w1e-2_s43 plain coef_std 64 1e-2 1e-3 43
+plain_coef_std_M64_w1e-2_s44 plain coef_std 64 1e-2 1e-3 44
+plain_coef_std_M64_w1e-1_s42 plain coef_std 64 1e-1 1e-3 42
+plain_coef_std_M64_w1e-1_s43 plain coef_std 64 1e-1 1e-3 43
+plain_coef_std_M64_w1e-1_s44 plain coef_std 64 1e-1 1e-3 44
+plain_coef_std_M64_w1_s42 plain coef_std 64 1 1e-3 42
+plain_coef_std_M64_w1_s43 plain coef_std 64 1 1e-3 43
+plain_coef_std_M64_w1_s44 plain coef_std 64 1 1e-3 44
+plain_coef_std_M64_w10_s42 plain coef_std 64 10 1e-3 42
+plain_coef_std_M64_w10_s43 plain coef_std 64 10 1e-3 43
+plain_coef_std_M64_w10_s44 plain coef_std 64 10 1e-3 44
+anchored_coef_std_M64_w0_s42 anchored coef_std 64 0 1e-3 42
+anchored_coef_std_M64_w0_s43 anchored coef_std 64 0 1e-3 43
+anchored_coef_std_M64_w0_s44 anchored coef_std 64 0 1e-3 44
+anchored_coef_std_M64_w1e-2_s42 anchored coef_std 64 1e-2 1e-3 42
+anchored_coef_std_M64_w1e-2_s43 anchored coef_std 64 1e-2 1e-3 43
+anchored_coef_std_M64_w1e-2_s44 anchored coef_std 64 1e-2 1e-3 44
+anchored_coef_std_M64_w1e-1_s42 anchored coef_std 64 1e-1 1e-3 42
+anchored_coef_std_M64_w1e-1_s43 anchored coef_std 64 1e-1 1e-3 43
+anchored_coef_std_M64_w1e-1_s44 anchored coef_std 64 1e-1 1e-3 44
+anchored_coef_std_M64_w1_s42 anchored coef_std 64 1 1e-3 42
+anchored_coef_std_M64_w1_s43 anchored coef_std 64 1 1e-3 43
+anchored_coef_std_M64_w1_s44 anchored coef_std 64 1 1e-3 44
+anchored_coef_std_M64_w10_s42 anchored coef_std 64 10 1e-3 42
+anchored_coef_std_M64_w10_s43 anchored coef_std 64 10 1e-3 43
+anchored_coef_std_M64_w10_s44 anchored coef_std 64 10 1e-3 44
+anchored_coef_std_M16_w0_s42 anchored coef_std 16 0 1e-3 42
+anchored_coef_std_M16_w0_s43 anchored coef_std 16 0 1e-3 43
+anchored_coef_std_M16_w0_s44 anchored coef_std 16 0 1e-3 44
+anchored_coef_std_M16_w1e-3_s42 anchored coef_std 16 1e-3 1e-3 42
+anchored_coef_std_M16_w1e-3_s43 anchored coef_std 16 1e-3 1e-3 43
+anchored_coef_std_M16_w1e-3_s44 anchored coef_std 16 1e-3 1e-3 44
+anchored_coef_std_M16_w1e-2_s42 anchored coef_std 16 1e-2 1e-3 42
+anchored_coef_std_M16_w1e-2_s43 anchored coef_std 16 1e-2 1e-3 43
+anchored_coef_std_M16_w1e-2_s44 anchored coef_std 16 1e-2 1e-3 44
+anchored_coef_std_M16_w1e-1_s42 anchored coef_std 16 1e-1 1e-3 42
+anchored_coef_std_M16_w1e-1_s43 anchored coef_std 16 1e-1 1e-3 43
+anchored_coef_std_M16_w1e-1_s44 anchored coef_std 16 1e-1 1e-3 44
+anchored_coef_std_M16_w1_s42 anchored coef_std 16 1 1e-3 42
+anchored_coef_std_M16_w1_s43 anchored coef_std 16 1 1e-3 43
+anchored_coef_std_M16_w1_s44 anchored coef_std 16 1 1e-3 44
+anchored_coef_std_M16_w0_lr1e-4_s42 anchored coef_std 16 0 1e-4 42
+anchored_coef_std_M16_w0_lr1e-4_s43 anchored coef_std 16 0 1e-4 43
+anchored_coef_std_M16_w0_lr1e-4_s44 anchored coef_std 16 0 1e-4 44
+anchored_coef_std_M16_w0_lr1e-5_s42 anchored coef_std 16 0 1e-5 42
+anchored_coef_std_M16_w0_lr1e-5_s43 anchored coef_std 16 0 1e-5 43
+anchored_coef_std_M16_w0_lr1e-5_s44 anchored coef_std 16 0 1e-5 44

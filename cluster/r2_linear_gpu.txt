@@ -1,18 +1,18 @@
-fno rel 16 0 1e-3 42 --fno_width 32 --fno_modes 12
-fno rel 16 0 1e-3 43 --fno_width 32 --fno_modes 12
-fno rel 16 0 1e-3 44 --fno_width 32 --fno_modes 12
-fno rel 16 1e-3 1e-3 42 --fno_width 32 --fno_modes 12
-fno rel 16 1e-3 1e-3 43 --fno_width 32 --fno_modes 12
-fno rel 16 1e-3 1e-3 44 --fno_width 32 --fno_modes 12
-fno rel 16 1e-2 1e-3 42 --fno_width 32 --fno_modes 12
-fno rel 16 1e-2 1e-3 43 --fno_width 32 --fno_modes 12
-fno rel 16 1e-2 1e-3 44 --fno_width 32 --fno_modes 12
-fno rel 16 1e-1 1e-3 42 --fno_width 32 --fno_modes 12
-fno rel 16 1e-1 1e-3 43 --fno_width 32 --fno_modes 12
-fno rel 16 1e-1 1e-3 44 --fno_width 32 --fno_modes 12
-fno rel 16 0 1e-3 42 --fno_width 9 --fno_modes 14
-fno rel 16 0 1e-3 43 --fno_width 9 --fno_modes 14
-fno rel 16 0 1e-3 44 --fno_width 9 --fno_modes 14
-fno rel 16 1e-2 1e-3 42 --fno_width 9 --fno_modes 14
-fno rel 16 1e-2 1e-3 43 --fno_width 9 --fno_modes 14
-fno rel 16 1e-2 1e-3 44 --fno_width 9 --fno_modes 14
+fno_wd32_w0_s42 fno rel 16 0 1e-3 42 --fno_width 32 --fno_modes 12
+fno_wd32_w0_s43 fno rel 16 0 1e-3 43 --fno_width 32 --fno_modes 12
+fno_wd32_w0_s44 fno rel 16 0 1e-3 44 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-3_s42 fno rel 16 1e-3 1e-3 42 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-3_s43 fno rel 16 1e-3 1e-3 43 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-3_s44 fno rel 16 1e-3 1e-3 44 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-2_s42 fno rel 16 1e-2 1e-3 42 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-2_s43 fno rel 16 1e-2 1e-3 43 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-2_s44 fno rel 16 1e-2 1e-3 44 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-1_s42 fno rel 16 1e-1 1e-3 42 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-1_s43 fno rel 16 1e-1 1e-3 43 --fno_width 32 --fno_modes 12
+fno_wd32_w1e-1_s44 fno rel 16 1e-1 1e-3 44 --fno_width 32 --fno_modes 12
+fno_wd9_md14_w0_s42 fno rel 16 0 1e-3 42 --fno_width 9 --fno_modes 14
+fno_wd9_md14_w0_s43 fno rel 16 0 1e-3 43 --fno_width 9 --fno_modes 14
+fno_wd9_md14_w0_s44 fno rel 16 0 1e-3 44 --fno_width 9 --fno_modes 14
+fno_wd9_md14_w1e-2_s42 fno rel 16 1e-2 1e-3 42 --fno_width 9 --fno_modes 14
+fno_wd9_md14_w1e-2_s43 fno rel 16 1e-2 1e-3 43 --fno_width 9 --fno_modes 14
+fno_wd9_md14_w1e-2_s44 fno rel 16 1e-2 1e-3 44 --fno_width 9 --fno_modes 14

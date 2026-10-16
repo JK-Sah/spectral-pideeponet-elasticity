@@ -1,0 +1,81 @@
+smooth_spec_M16_P16_w0_s42 spec coef_std 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w0_s43 spec coef_std 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w0_s44 spec coef_std 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1e-2_s42 spec coef_std 16 1e-2 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1e-2_s43 spec coef_std 16 1e-2 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1e-2_s44 spec coef_std 16 1e-2 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1e-1_s42 spec coef_std 16 1e-1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1e-1_s43 spec coef_std 16 1e-1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1e-1_s44 spec coef_std 16 1e-1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1_s42 spec coef_std 16 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1_s43 spec coef_std 16 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M16_P16_w1_s44 spec coef_std 16 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w0_s42 spec coef_std 32 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w0_s43 spec coef_std 32 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w0_s44 spec coef_std 32 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1e-2_s42 spec coef_std 32 1e-2 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1e-2_s43 spec coef_std 32 1e-2 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1e-2_s44 spec coef_std 32 1e-2 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1e-1_s42 spec coef_std 32 1e-1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1e-1_s43 spec coef_std 32 1e-1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1e-1_s44 spec coef_std 32 1e-1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1_s42 spec coef_std 32 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1_s43 spec coef_std 32 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P16_w1_s44 spec coef_std 32 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w0_s42 spec coef_std 64 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w0_s43 spec coef_std 64 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w0_s44 spec coef_std 64 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1e-2_s42 spec coef_std 64 1e-2 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1e-2_s43 spec coef_std 64 1e-2 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1e-2_s44 spec coef_std 64 1e-2 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1e-1_s42 spec coef_std 64 1e-1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1e-1_s43 spec coef_std 64 1e-1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1e-1_s44 spec coef_std 64 1e-1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1_s42 spec coef_std 64 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1_s43 spec coef_std 64 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M64_P16_w1_s44 spec coef_std 64 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w0_s42 spec coef_std 100 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w0_s43 spec coef_std 100 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w0_s44 spec coef_std 100 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1e-2_s42 spec coef_std 100 1e-2 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1e-2_s43 spec coef_std 100 1e-2 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1e-2_s44 spec coef_std 100 1e-2 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1e-1_s42 spec coef_std 100 1e-1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1e-1_s43 spec coef_std 100 1e-1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1e-1_s44 spec coef_std 100 1e-1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1_s42 spec coef_std 100 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1_s43 spec coef_std 100 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M100_P16_w1_s44 spec coef_std 100 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M16_P16_w0_s42 anchored coef_std 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M16_P16_w0_s43 anchored coef_std 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M16_P16_w0_s44 anchored coef_std 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M16_P16_w1e-2_s42 anchored coef_std 16 1e-2 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M16_P16_w1e-2_s43 anchored coef_std 16 1e-2 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M16_P16_w1e-2_s44 anchored coef_std 16 1e-2 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M32_P16_w0_s42 anchored coef_std 32 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M32_P16_w0_s43 anchored coef_std 32 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_anchored_M32_P16_w0_s44 anchored coef_std 32 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz
+smooth_spec_M32_P64_w0_s42 spec coef_std 32 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 64
+smooth_spec_M32_P64_w0_s43 spec coef_std 32 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 64
+smooth_spec_M32_P64_w0_s44 spec coef_std 32 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 64
+smooth_spec_M32_P64_w1e-1_s42 spec coef_std 32 1e-1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 64
+smooth_spec_M32_P64_w1e-1_s43 spec coef_std 32 1e-1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 64
+smooth_spec_M32_P64_w1e-1_s44 spec coef_std 32 1e-1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 64
+smooth_spec_M32_P256_w0_s42 spec coef_std 32 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 256
+smooth_spec_M32_P256_w0_s43 spec coef_std 32 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 256
+smooth_spec_M32_P256_w0_s44 spec coef_std 32 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 256
+smooth_spec_M32_P256_w1e-1_s42 spec coef_std 32 1e-1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 256
+smooth_spec_M32_P256_w1e-1_s43 spec coef_std 32 1e-1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 256
+smooth_spec_M32_P256_w1e-1_s44 spec coef_std 32 1e-1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --cos_modes 256
+rough_spec_M64_P16_w0_s42 spec coef_std 64 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w0_s43 spec coef_std 64 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w0_s44 spec coef_std 64 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w1e-2_s42 spec coef_std 64 1e-2 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w1e-2_s43 spec coef_std 64 1e-2 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w1e-2_s44 spec coef_std 64 1e-2 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w1e-1_s42 spec coef_std 64 1e-1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w1e-1_s43 spec coef_std 64 1e-1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P16_w1e-1_s44 spec coef_std 64 1e-1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256
+rough_spec_M64_P256_w0_s42 spec coef_std 64 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --cos_modes 256
+rough_spec_M64_P256_w0_s43 spec coef_std 64 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --cos_modes 256
+rough_spec_M64_P256_w0_s44 spec coef_std 64 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --cos_modes 256
