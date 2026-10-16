@@ -72,6 +72,26 @@ class PointwiseNormalizer(nn.Module):
         return z * (self.std + self.eps) + self.mean
 
 
+class SineProjector(nn.Module):
+    """The branch input, 4 * trapezoid( f * phi_k ), with the quadrature weights
+    and the sine basis precomputed.  Numerically the same features as
+    cmame_extended_study.project_onto_sine, which rebuilds the basis on every
+    call; caching it removes that overhead from single-query timings."""
+
+    def __init__(self, modes, grid):
+        super().__init__()
+        res = grid.shape[0]; h = 1.0 / (res - 1)
+        w = torch.ones(res); w[0] = w[-1] = 0.5
+        w2 = (w[:, None] * w[None, :]) * h * h
+        P = 4.0 * w2[..., None] * st.sine_basis(grid, modes)        # [res,res,M]
+        self.register_buffer("P", P.reshape(res * res, -1))
+
+    def forward(self, f):                                            # [B,res,res,2]
+        B = f.shape[0]
+        return torch.cat([f[..., 0].reshape(B, -1) @ self.P,
+                          f[..., 1].reshape(B, -1) @ self.P], 1)
+
+
 def sine_coefficients(u, modes, grid):
     """[B,res,res,2] displacement -> [B,2M] sine coefficients (same quadrature
     as the branch features), x-component block first."""
@@ -91,13 +111,14 @@ class NormSpectral(nn.Module):
         grid = st.make_grid(phys.res)
         self.register_buffer("grid", grid)
         self.register_buffer("phi", st.sine_basis(grid, modes))
-        feats = st.project_onto_sine(train_f, modes, grid)
+        self.proj = SineProjector(modes, grid)
+        feats = self.proj(train_f)
         self.fin = Standardizer(feats)
         self.cout = Standardizer(sine_coefficients(train_u, modes, grid))
         self.branch = st.MLP(2 * self.M, 2 * self.M, hidden, depth)
 
     def coeffs(self, f):
-        z = self.branch(self.fin.encode(st.project_onto_sine(f, self.modes, self.grid)))
+        z = self.branch(self.fin.encode(self.proj(f)))
         return self.cout.decode(z)
 
     def reconstruct(self, c):
@@ -118,7 +139,7 @@ class NormAnchored(NormSpectral):
         super().__init__(modes, phys, train_f, train_u, hidden, depth)
         last = [m for m in self.branch.modules() if isinstance(m, nn.Linear)][-1]
         nn.init.zeros_(last.weight); nn.init.zeros_(last.bias)
-        X = st.project_onto_sine(train_f, modes, self.grid).double().numpy()
+        X = self.proj(train_f).double().numpy()
         Y = sine_coefficients(train_u, modes, self.grid).double().numpy()
         Xb = np.hstack([X, np.ones((X.shape[0], 1))])
         Wb = np.linalg.solve(Xb.T @ Xb + ridge * np.eye(Xb.shape[1]), Xb.T @ Y)
@@ -128,7 +149,7 @@ class NormAnchored(NormSpectral):
             self.lin.bias.copy_(torch.tensor(Wb[-1], dtype=torch.float32))
 
     def coeffs(self, f):
-        feats = st.project_onto_sine(f, self.modes, self.grid)
+        feats = self.proj(f)
         return self.lin(feats) + self.cout.std * self.branch(self.fin.encode(feats))
 
 
