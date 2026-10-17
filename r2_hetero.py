@@ -25,7 +25,9 @@ Models
             material encoder in place of the global cosine projection
   fno       Li-style FNO (padding, pointwise normalizers) on (f_x, f_y, E)
 
-Data loss: standardized coefficients (spectral models) or relative L2 (FNO).
+Data loss: standardized coefficients (--loss coef_std, every mode weighted
+equally) or scale-free field L2 (--loss field, each mode weighted by its size)
+for the spectral models; relative L2 for the FNO.
 Residual: variable-coefficient Navier-Cauchy residual (route_b.hetero_residual_mse)
 divided by the mean square forcing, weight --w_pde.
 
@@ -142,7 +144,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--model", required=True, choices=["spec", "anchored", "cnn", "fno"])
-    ap.add_argument("--loss", default="coef_std", choices=["coef_std", "rel"])
+    ap.add_argument("--loss", default="coef_std", choices=["coef_std", "field", "rel"])
     ap.add_argument("--trunk", type=int, default=16)
     ap.add_argument("--cos_modes", type=int, default=16)
     ap.add_argument("--w_pde", type=float, default=0.0)
@@ -201,7 +203,10 @@ def main():
         else:
             c = model.coeffs(fb, Eb)
             pred = model.reconstruct(c)
-            loss = torch.mean(((c - c_tr[idx]) / model.cout.std) ** 2)
+            if a.loss == "field":       # scale-free field L2: each mode weighted by its size
+                loss = torch.mean((pred - ud[idx]) ** 2) / torch.mean(ud[idx] ** 2)
+            else:                       # standardized coefficients: every mode weighted equally
+                loss = torch.mean(((c - c_tr[idx]) / model.cout.std) ** 2)
         if a.w_pde > 0:
             loss = loss + a.w_pde * rb.hetero_residual_mse(pred, fb, Eb, phys.h) / f2
         return loss

@@ -79,6 +79,9 @@ def main():
         if a.model == "fno":
             return rc.rel_l2_loss(model(fd[idx]), ud[idx])
         c = model.coeffs(fd[idx])
+        if a.loss == "field":
+            pred = model.reconstruct(c)
+            return torch.mean((pred - ud[idx]) ** 2) / torch.mean(ud[idx] ** 2)
         return torch.mean(((c - c_tr[idx]) / model.cout.std) ** 2)
 
     val_fn = lambda model: rc.val_error(model, f_va, u_va, dev)
