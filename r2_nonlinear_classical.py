@@ -14,7 +14,7 @@ protocol of the paper (5 warm-up solves, median of the timed solves).
      and single-query cost per rank.
   2. Load increments: Newton-FEM, POD-Galerkin (r = 32) and POD-DEIM
      (r = 32, m = 256) started with 1, 2, 3 or 6 increments, doubling on
-     failure (n0, 2 n0, 4 n0, ... up to 24); fraction converging without a
+     failure (n0, 2 n0, 4 n0, ..., then 24); fraction converging without a
      restart, iterations, difference to the stored reference, and cost.
 
     python r2_nonlinear_classical.py --data data_nonlinear/nonlinear.npz --out r.json
@@ -39,16 +39,19 @@ def rel(a, b):
 def adaptive(solve_once, n0):
     """Start with n0 increments and double on failure up to MAX_STEPS.
     Returns (u, info, n_used, restarts) or (None, info, None, restarts)."""
-    n, restarts, info = n0, 0, {}
-    while n <= MAX_STEPS:
+    seq, n = [], n0
+    while n < MAX_STEPS:
+        seq.append(n); n *= 2
+    seq.append(MAX_STEPS)                           # always end with the finest schedule
+    info = {}
+    for restarts, n in enumerate(seq):
         try:
             u, info = solve_once(n)
         except Exception as e:                      # singular tangent
             u, info = None, dict(converged=False, error=type(e).__name__)
         if u is not None and info.get("converged", True) and np.all(np.isfinite(u)):
             return u, info, n, restarts
-        n *= 2; restarts += 1
-    return None, info, None, restarts
+    return None, info, None, len(seq)
 
 
 def iters(info):
@@ -88,6 +91,9 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--ranks", type=int, nargs="+", default=[4, 8, 16, 24, 32, 48, 64, 96, 128])
     ap.add_argument("--increments", type=int, nargs="+", default=[1, 2, 3, 6])
+    ap.add_argument("--sweep_n0", type=int, nargs="+", default=[6],
+                    help="starting increment counts for the rank sweep")
+    ap.add_argument("--skip_increments", action="store_true")
     ap.add_argument("--r_inc", type=int, default=32)
     ap.add_argument("--m_deim", type=int, default=256)
     ap.add_argument("--n_traj", type=int, default=40)
@@ -125,19 +131,27 @@ def main():
     print(f"[pod] {S.shape[0]} snapshots x {S.shape[1]} free dofs, SVD {out['pod']['svd_s']:.2f} s", flush=True)
 
     # ---- 1. rank sweep (6 increments, as in R1) --------------------------------
-    rows = []
-    for r in a.ranks:
-        V = U[:, :r].copy()
-        gal = lambda f, n, V=V: reduced_galerkin_solve(fem, f, V, n_steps=n, tol=ROM_TOL, maxit=ROM_MAXIT)
-        va = sweep(gal, val_cases, f_all, u_all, 6)
-        te = sweep(gal, test_cases, f_te, u_te, 6)
-        conv = [f for f in tcases if adaptive(lambda n, f=f: gal(f, n), 6)[0] is not None]
-        tm = timed(lambda f: adaptive(lambda n: gal(f, n), 6), conv or tcases, reps=a.reps)
-        rows.append(dict(r=r, val={k: v for k, v in va.items() if k != "per_case"}, test=te, time=tm))
-        print(f"[rank r={r:3d}] val {va['err_mean']} ({va['n_diverged']} div)  test {te['err_mean']} "
-              f"({te['n_diverged']} div)  {tm['median_ms']:.1f} ms  ({(time.time()-t_start)/60:.1f} min)",
-              flush=True)
-    out["rank_sweep"] = rows
+    out["rank_sweep_by_n0"] = {}
+    for n0 in a.sweep_n0:
+        rows = []
+        for r in a.ranks:
+            V = U[:, :r].copy()
+            gal = lambda f, n, V=V: reduced_galerkin_solve(fem, f, V, n_steps=n, tol=ROM_TOL, maxit=ROM_MAXIT)
+            va = sweep(gal, val_cases, f_all, u_all, n0)
+            te = sweep(gal, test_cases, f_te, u_te, n0)
+            conv = [f for f in tcases if adaptive(lambda n, f=f: gal(f, n), n0)[0] is not None]
+            tm = timed(lambda f: adaptive(lambda n: gal(f, n), n0), conv or tcases, reps=a.reps)
+            rows.append(dict(r=r, n0=n0, val={k: v for k, v in va.items() if k != "per_case"}, test=te, time=tm))
+            print(f"[rank r={r:3d} n0={n0}] val {va['err_mean']} ({va['n_diverged']} div)  test {te['err_mean']} "
+                  f"({te['n_diverged']} div, {te['converged_without_restart']} no-restart)  "
+                  f"{tm['median_ms']:.1f} ms  ({(time.time()-t_start)/60:.1f} min)", flush=True)
+        out["rank_sweep_by_n0"][str(n0)] = rows
+    out["rank_sweep"] = out["rank_sweep_by_n0"][str(a.sweep_n0[0])]
+    if a.skip_increments:
+        out["minutes"] = (time.time() - t_start) / 60
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(out, indent=1)); print("wrote", a.out, "R2_NLCLASSICAL_DONE")
+        return
 
     # ---- 2. load increments ----------------------------------------------------
     V = U[:, :a.r_inc].copy()
