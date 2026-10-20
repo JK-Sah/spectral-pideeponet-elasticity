@@ -101,7 +101,8 @@ def main():
     res = phys.res
     sol = FemSolver(res, lam, mu)
     K_free, free = assemble_K_free(res, lam, mu)
-    snaps = np.array([sol.solve(f_np[i])[0].reshape(-1)[free] for i in range(min(200, len(f_np)))])
+    f_trn = tr[0][:200].numpy().astype(np.float64)        # basis from training forcings, as in R1
+    snaps = np.array([sol.solve(f)[0].reshape(-1)[free] for f in f_trn])
     U, _, _ = np.linalg.svd(snaps.T, full_matrices=False)
     fg = f_np[0]
     rom = []
@@ -109,14 +110,18 @@ def main():
         if r > U.shape[1]:
             continue
         V = U[:, :r]; luf = lu_factor(V.T @ (K_free @ V))
-        def query(V=V, luf=luf):
-            b = sol.rhs(fg)[free]
+        def query(f=fg, V=V, luf=luf):
+            b = sol.rhs(f)[free]
             u = np.zeros(2 * res * res); u[free] = V @ lu_solve(luf, V.T @ b)
             return u.reshape(res, res, 2)
         core = timed(lambda V=V, luf=luf, b=sol.rhs(fg)[free]: V @ lu_solve(luf, V.T @ b), 5, 50)
         full = timed(query, 5, 50)
-        rom.append(dict(rank=r, field_to_field_ms=full["median_ms"], reduced_solve_only_ms=core["median_ms"]))
-        print(f"[rom r={r}] field->field {full['median_ms']:.4f} ms  (reduced solve only "
+        u_np = te[1].numpy()
+        err = float(np.mean([np.linalg.norm(query(f_np[i]) - u_np[i]) / np.linalg.norm(u_np[i])
+                             for i in range(len(f_np))]))
+        rom.append(dict(rank=r, rel_err=err, field_to_field_ms=full["median_ms"],
+                        reduced_solve_only_ms=core["median_ms"], storage_MB=V.nbytes / 2**20))
+        print(f"[rom r={r}] err {err:.4f}  field->field {full['median_ms']:.4f} ms  (reduced solve only "
               f"{core['median_ms']:.4f} ms)", flush=True)
     out["rom"] = rom
 
