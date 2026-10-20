@@ -1,0 +1,9 @@
+n100_fno_w1e-3_s42 fno rel 16 0.001 1e-3 42 --n_train 100
+n100_fno_w1e-3_s43 fno rel 16 0.001 1e-3 43 --n_train 100
+n100_fno_w1e-3_s44 fno rel 16 0.001 1e-3 44 --n_train 100
+n300_fno_w1e-3_s42 fno rel 16 0.001 1e-3 42 --n_train 300
+n300_fno_w1e-3_s43 fno rel 16 0.001 1e-3 43 --n_train 300
+n300_fno_w1e-3_s44 fno rel 16 0.001 1e-3 44 --n_train 300
+n1000_fno_w1e-3_s42 fno rel 16 0.001 1e-3 42 --n_train 1000
+n1000_fno_w1e-3_s43 fno rel 16 0.001 1e-3 43 --n_train 1000
+n1000_fno_w1e-3_s44 fno rel 16 0.001 1e-3 44 --n_train 1000

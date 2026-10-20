@@ -11,7 +11,9 @@ variants that separate the physics residual from spectral rebalancing
 
 Data, split and test set are those of the R1 canonical configuration
 (canonical_linear.py): 3000 training pairs (seed 42), 400 validation (seed 7),
-200 test (seed 999), K = 16 modes, coefficient scale 0.04.  One run = one
+200 test (seed 999), K = 16 modes, coefficient scale 0.04.  --nu regenerates
+the same draws at another Poisson ratio; --data instead reads a FEM-generated
+forcing family (gen_forcing_v2.py: f_tr/u_tr, f_va/u_va, f_te/u_te).  One run = one
 model, one seed, one residual weight, one loss; the test set is evaluated once,
 at the checkpoint with the lowest validation error (epoch 0 included).
 
@@ -55,7 +57,10 @@ def boundary_violation(u):
     return float(b.abs().max(1).values.mean())
 
 
-def load_data(phys):
+def load_data(phys, path=""):
+    if path:
+        z = np.load(path); t = lambda k: torch.tensor(z[k], dtype=torch.float32)
+        return (t("f_tr"), t("u_tr")), (t("f_va"), t("u_va")), (t("f_te"), t("u_te"))
     d = make_dataset(DATA["n_train"], DATA["n_test"], DATA["true_modes"], DATA["coeff_scale"],
                      phys, seed_train=DATA["seed_train"], seed_test=DATA["seed_test"])
     v = make_dataset(DATA["n_val"], 1, DATA["true_modes"], DATA["coeff_scale"], phys,
@@ -82,6 +87,8 @@ def main():
     ap.add_argument("--norm", default="feature", choices=["feature", "global", "none"],
                     help="scaling of the spectral branch's inputs and outputs")
     ap.add_argument("--w_pde", type=float, default=0.0)
+    ap.add_argument("--data", default="", help="npz of a FEM-generated forcing family")
+    ap.add_argument("--nu", type=float, default=0.30)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--trunk", type=int, default=16)
     ap.add_argument("--hidden", type=int, default=192)
@@ -104,17 +111,17 @@ def main():
     if a.model == "fno":
         a.loss = "rel"
     dev = get_device(a.device)
-    phys = PhysicsConfig()
+    phys = PhysicsConfig(nu=a.nu)
     modes = build_modes(a.trunk)
     grid = st.make_grid(phys.res)
-    tr, va, te = load_data(phys)
+    tr, va, te = load_data(phys, a.data)
     if a.n_train:
         tr = (tr[0][:a.n_train], tr[1][:a.n_train])
-    rec = dict(script="r2_linear.py", args=vars(a), data=DATA,
+    rec = dict(script="r2_linear.py", args=vars(a), data=a.data or dict(DATA, nu=a.nu),
                n_train=int(tr[0].shape[0]), n_val=int(va[0].shape[0]), n_test=int(te[0].shape[0]))
 
     if a.model == "closed_form":
-        m = rc.NormAnchored(modes, phys, tr[0], tr[1], a.hidden, a.depth)
+        m = rc.NormAnchored(modes, phys, tr[0], tr[1], a.hidden, a.depth, norm=a.norm)
         rec.update(test=st.evaluate_model(m, te[0], te[1], phys, "cpu"),
                    val_error=rc.val_error(m, va[0], va[1], "cpu"))
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)

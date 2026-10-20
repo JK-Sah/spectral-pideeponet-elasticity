@@ -1,0 +1,44 @@
+bumps_plain_field_M16_w0_s42 plain field 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w0_s43 plain field 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w0_s44 plain field 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w1e-2_s42 plain field 16 0.01 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w1e-2_s43 plain field 16 0.01 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w1e-2_s44 plain field 16 0.01 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w1e-1_s42 plain field 16 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w1e-1_s43 plain field 16 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_field_M16_w1e-1_s44 plain field 16 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm feature
+bumps_plain_fieldN_M16_w0_s42 plain field 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w0_s43 plain field 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w0_s44 plain field 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w1e-2_s42 plain field 16 0.01 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w1e-2_s43 plain field 16 0.01 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w1e-2_s44 plain field 16 0.01 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w1e-1_s42 plain field 16 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w1e-1_s43 plain field 16 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_plain_fieldN_M16_w1e-1_s44 plain field 16 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz --norm none
+bumps_anchored_field_M16_w0_s42 anchored field 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz
+bumps_anchored_field_M16_w0_s43 anchored field 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz
+bumps_anchored_field_M16_w0_s44 anchored field 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz
+bumps_closed_form_M16 closed_form field 16 0 1e-3 0 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_bumps_v2.npz
+patch_plain_field_M16_w0_s42 plain field 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w0_s43 plain field 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w0_s44 plain field 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w1e-2_s42 plain field 16 0.01 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w1e-2_s43 plain field 16 0.01 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w1e-2_s44 plain field 16 0.01 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w1e-1_s42 plain field 16 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w1e-1_s43 plain field 16 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_field_M16_w1e-1_s44 plain field 16 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm feature
+patch_plain_fieldN_M16_w0_s42 plain field 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w0_s43 plain field 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w0_s44 plain field 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w1e-2_s42 plain field 16 0.01 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w1e-2_s43 plain field 16 0.01 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w1e-2_s44 plain field 16 0.01 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w1e-1_s42 plain field 16 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w1e-1_s43 plain field 16 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_plain_fieldN_M16_w1e-1_s44 plain field 16 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz --norm none
+patch_anchored_field_M16_w0_s42 anchored field 16 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_anchored_field_M16_w0_s43 anchored field 16 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_anchored_field_M16_w0_s44 anchored field 16 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_closed_form_M16 closed_form field 16 0 1e-3 0 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
