@@ -67,7 +67,8 @@ def select(groups, val_key, test_fn):
                         epochs_run=[r.get("epochs_run") for r in runs],
                         stop=[r.get("stop_reason") for r in runs],
                         subnormal=[r.get("subnormal_fraction") for r in runs],
-                        files=[r["_file"] for r in runs])
+                        files=[r["_file"] for r in runs],
+                        files_by_w={str(w): [r["_file"] for r in by_w[w]] for w in ws})
     return res
 
 
