@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--model", required=True, choices=["spec", "fno"])
     ap.add_argument("--loss", default="coef_std")
+    ap.add_argument("--norm", default="feature", choices=["feature", "global", "none"])
     ap.add_argument("--trunk", type=int, default=64)
     ap.add_argument("--hidden", type=int, default=256)
     ap.add_argument("--depth", type=int, default=4)
@@ -69,7 +70,7 @@ def main():
         m = rc.NormFNO(f_tr, u_tr, modes=a.fno_modes, width=a.fno_width, n_layers=4,
                        padding=a.fno_padding)
     else:
-        m = rc.NormSpectral(modes, phys, f_tr, u_tr, a.hidden, a.depth)
+        m = rc.NormSpectral(modes, phys, f_tr, u_tr, a.hidden, a.depth, norm=a.norm)
     m = m.to(dev)
     fd, ud = f_tr.to(dev), u_tr.to(dev)
     if a.model == "spec":

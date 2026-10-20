@@ -66,9 +66,9 @@ def load_data(phys):
 
 def build(a, phys, modes, tr):
     if a.model == "plain":
-        return rc.NormSpectral(modes, phys, tr[0], tr[1], a.hidden, a.depth)
+        return rc.NormSpectral(modes, phys, tr[0], tr[1], a.hidden, a.depth, norm=getattr(a, "norm", "feature"))
     if a.model == "anchored":
-        return rc.NormAnchored(modes, phys, tr[0], tr[1], a.hidden, a.depth)
+        return rc.NormAnchored(modes, phys, tr[0], tr[1], a.hidden, a.depth, norm=getattr(a, "norm", "feature"))
     if a.model == "fno":
         return rc.NormFNO(tr[0], tr[1], modes=a.fno_modes, width=a.fno_width,
                           n_layers=4, padding=a.fno_padding)
@@ -79,6 +79,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=["plain", "anchored", "fno", "closed_form"])
     ap.add_argument("--loss", default="coef_std", choices=["coef_std", "field", "rel"])
+    ap.add_argument("--norm", default="feature", choices=["feature", "global", "none"],
+                    help="scaling of the spectral branch's inputs and outputs")
     ap.add_argument("--w_pde", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--trunk", type=int, default=16)

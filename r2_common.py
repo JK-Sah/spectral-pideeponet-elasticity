@@ -40,13 +40,20 @@ import cmame_extended_study as st
 
 # ------------------------------------------------------------------ scaling
 class Standardizer(nn.Module):
-    """z = (x - mean) / std, per feature, fitted on training data."""
+    """z = (x - mean) / std, fitted on training data.  scale="feature": mean and
+    std per feature; "global": mean per feature, one std (the RMS of the
+    per-feature stds) for all; "none": identity, as in R1."""
 
-    def __init__(self, x, floor=1e-8):
+    def __init__(self, x, floor=1e-8, scale="feature"):
         super().__init__()
         x = x.double()
-        self.register_buffer("mean", x.mean(0).float())
-        self.register_buffer("std", x.std(0).clamp_min(floor).float())
+        mean, std = x.mean(0), x.std(0).clamp_min(floor)
+        if scale == "global":
+            std = torch.full_like(std, float(std.pow(2).mean().sqrt()))
+        elif scale == "none":
+            mean, std = torch.zeros_like(mean), torch.ones_like(std)
+        self.register_buffer("mean", mean.float())
+        self.register_buffer("std", std.float())
 
     def encode(self, x):
         return (x - self.mean) / self.std
@@ -105,7 +112,7 @@ class NormSpectral(nn.Module):
     """Spectral DeepONet with a sine trunk; the branch MLP sees standardized
     features and outputs standardized coefficients c = mean_c + std_c * z."""
 
-    def __init__(self, modes, phys, train_f, train_u, hidden=192, depth=4):
+    def __init__(self, modes, phys, train_f, train_u, hidden=192, depth=4, norm="feature"):
         super().__init__()
         self.modes, self.M = modes, len(modes)
         grid = st.make_grid(phys.res)
@@ -113,8 +120,8 @@ class NormSpectral(nn.Module):
         self.register_buffer("phi", st.sine_basis(grid, modes))
         self.proj = SineProjector(modes, grid)
         feats = self.proj(train_f)
-        self.fin = Standardizer(feats)
-        self.cout = Standardizer(sine_coefficients(train_u, modes, grid))
+        self.fin = Standardizer(feats, scale=norm)
+        self.cout = Standardizer(sine_coefficients(train_u, modes, grid), scale=norm)
         self.branch = st.MLP(2 * self.M, 2 * self.M, hidden, depth)
 
     def coeffs(self, f):
@@ -135,8 +142,8 @@ class NormAnchored(NormSpectral):
     """Least-squares-anchored branch: c = W_LS feats + b + std_c * MLP(z(feats)),
     the MLP's output layer zero-initialized, so epoch 0 is the closed form."""
 
-    def __init__(self, modes, phys, train_f, train_u, hidden=192, depth=4, ridge=1e-8):
-        super().__init__(modes, phys, train_f, train_u, hidden, depth)
+    def __init__(self, modes, phys, train_f, train_u, hidden=192, depth=4, ridge=1e-8, norm="feature"):
+        super().__init__(modes, phys, train_f, train_u, hidden, depth, norm)
         last = [m for m in self.branch.modules() if isinstance(m, nn.Linear)][-1]
         nn.init.zeros_(last.weight); nn.init.zeros_(last.bias)
         X = self.proj(train_f).double().numpy()

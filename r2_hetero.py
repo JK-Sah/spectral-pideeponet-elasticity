@@ -71,14 +71,14 @@ class SpecE(nn.Module):
     sine coefficients; optional least-squares anchor; optional CNN encoder."""
 
     def __init__(self, modes, P, phys, f, E, u, hidden=192, depth=4,
-                 anchored=False, cnn=False, ridge=1e-8):
+                 anchored=False, cnn=False, ridge=1e-8, norm="feature"):
         super().__init__()
         self.modes, self.M, self.cnn = modes, len(modes), cnn
         grid = st.make_grid(phys.res)
         self.register_buffer("phi", st.sine_basis(grid, modes))
         self.sproj = rc.SineProjector(modes, grid)
         self.cproj = CosProjector(cos_modes(P), grid)
-        self.cout = rc.Standardizer(rc.sine_coefficients(u, modes, grid))
+        self.cout = rc.Standardizer(rc.sine_coefficients(u, modes, grid), scale=norm)
         if cnn:
             x = self._grid_input(f, E)
             self.gin = rc.PointwiseNormalizer(x)
@@ -89,7 +89,7 @@ class SpecE(nn.Module):
                 nn.Conv2d(64, 32, 1), nn.GELU(), nn.Flatten())            # 2048
             n_in = 32 * ((phys.res + 3) // 4) ** 2
         else:
-            self.fin = rc.Standardizer(self._feats(f, E))
+            self.fin = rc.Standardizer(self._feats(f, E), scale=norm)
             n_in = self.fin.mean.numel()
         self.branch = st.MLP(n_in, 2 * self.M, hidden, depth)
         self.anchored = anchored
@@ -145,6 +145,7 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--model", required=True, choices=["spec", "anchored", "cnn", "fno"])
     ap.add_argument("--loss", default="coef_std", choices=["coef_std", "field", "rel"])
+    ap.add_argument("--norm", default="feature", choices=["feature", "global", "none"])
     ap.add_argument("--trunk", type=int, default=16)
     ap.add_argument("--cos_modes", type=int, default=16)
     ap.add_argument("--w_pde", type=float, default=0.0)
@@ -188,7 +189,7 @@ def main():
                  padding=a.fno_padding)
     else:
         m = SpecE(modes, a.cos_modes, phys, f_tr, E_tr, u_tr, a.hidden, a.depth,
-                  anchored=(a.model == "anchored"), cnn=(a.model == "cnn"))
+                  anchored=(a.model == "anchored"), cnn=(a.model == "cnn"), norm=a.norm)
     m = m.to(dev)
     fd, Ed, ud = f_tr.to(dev), E_tr.to(dev), u_tr.to(dev)
     if a.model != "fno":
