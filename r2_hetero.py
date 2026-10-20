@@ -140,6 +140,24 @@ class FNOE(nn.Module):
         return self.net(torch.cat([f, E[..., None]], -1))
 
 
+def load_split(path, val_frac=0.20, split_seed=42):
+    """R1's split: training pool 80/20 into training and validation."""
+    f_tr, E_tr, u_tr, f_te, E_te, u_te = rb.load_data(path)
+    perm = np.random.default_rng(split_seed).permutation(f_tr.shape[0])
+    nval = int(round(val_frac * f_tr.shape[0]))
+    vi, ti = perm[:nval], perm[nval:]
+    return ((f_tr[ti], E_tr[ti], u_tr[ti]), (f_tr[vi], E_tr[vi], u_tr[vi]), (f_te, E_te, u_te))
+
+
+def build(a, phys, f_tr, E_tr, u_tr):
+    if a.model == "fno":
+        return FNOE(f_tr, E_tr, u_tr, modes=a.fno_modes, width=a.fno_width, n_layers=4,
+                    padding=a.fno_padding)
+    return SpecE(build_modes(a.trunk), a.cos_modes, phys, f_tr, E_tr, u_tr, a.hidden, a.depth,
+                 anchored=(a.model == "anchored"), cnn=(a.model == "cnn"),
+                 norm=getattr(a, "norm", "feature"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -172,25 +190,14 @@ def main():
         a.loss = "rel"
     dev = get_device(a.device)
     phys = PhysicsConfig()
-    f_tr, E_tr, u_tr, f_te, E_te, u_te = rb.load_data(a.data)
-    perm = np.random.default_rng(a.split_seed).permutation(f_tr.shape[0])
-    nval = int(round(a.val_frac * f_tr.shape[0]))
-    vi, ti = perm[:nval], perm[nval:]
-    f_va, E_va, u_va = f_tr[vi], E_tr[vi], u_tr[vi]
-    f_tr, E_tr, u_tr = f_tr[ti], E_tr[ti], u_tr[ti]
+    (f_tr, E_tr, u_tr), (f_va, E_va, u_va), (f_te, E_te, u_te) = load_split(a.data, a.val_frac, a.split_seed)
     if a.n_train:
         f_tr, E_tr, u_tr = f_tr[:a.n_train], E_tr[:a.n_train], u_tr[:a.n_train]
 
     set_seed(a.seed)
     modes = build_modes(a.trunk)
     grid = st.make_grid(phys.res)
-    if a.model == "fno":
-        m = FNOE(f_tr, E_tr, u_tr, modes=a.fno_modes, width=a.fno_width, n_layers=4,
-                 padding=a.fno_padding)
-    else:
-        m = SpecE(modes, a.cos_modes, phys, f_tr, E_tr, u_tr, a.hidden, a.depth,
-                  anchored=(a.model == "anchored"), cnn=(a.model == "cnn"), norm=a.norm)
-    m = m.to(dev)
+    m = build(a, phys, f_tr, E_tr, u_tr).to(dev)
     fd, Ed, ud = f_tr.to(dev), E_tr.to(dev), u_tr.to(dev)
     if a.model != "fno":
         c_tr = rc.sine_coefficients(u_tr, modes, grid).to(dev)
