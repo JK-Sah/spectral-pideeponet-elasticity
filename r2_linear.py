@@ -32,6 +32,8 @@ Data losses (spectral models)
   coef_std    mean squared error of standardized coefficients, i.e. each mode
               weighted by 1/std_k^2, proportional to (p^2+q^2)^2 here -- the
               same spectral weight the Navier-Cauchy residual applies
+  raw         R1's loss: unscaled mean squared field error, and the unscaled
+              residual mean((Lu + f)^2) (with --norm none this is R1's model)
 Data loss (FNO): relative L2 per sample (Li et al.'s LpLoss).
 Residual: mean((Lu + f)^2) / mean(f^2), weight --w_pde (0 = data only).
 
@@ -83,7 +85,8 @@ def build(a, phys, modes, tr):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=["plain", "anchored", "fno", "closed_form"])
-    ap.add_argument("--loss", default="coef_std", choices=["coef_std", "field", "rel"])
+    ap.add_argument("--loss", default="coef_std", choices=["coef_std", "field", "rel", "raw"],
+                    help="raw: R1's unscaled MSE on the field and on the residual")
     ap.add_argument("--norm", default="feature", choices=["feature", "global", "none"],
                     help="scaling of the spectral branch's inputs and outputs")
     ap.add_argument("--w_pde", type=float, default=0.0)
@@ -146,9 +149,14 @@ def main():
                 loss = torch.mean(((c - c_tr[idx]) / sd) ** 2)
             elif a.loss == "field":
                 loss = torch.mean((pred - ub) ** 2) / torch.mean(ub ** 2)
+            elif a.loss == "raw":
+                loss = torch.mean((pred - ub) ** 2)
             else:
                 loss = rc.rel_l2_loss(pred, ub)
-        if a.w_pde > 0:
+        if a.w_pde > 0 and a.loss == "raw":
+            Lu = st.fd_elasticity_operator(pred, phys)
+            loss = loss + a.w_pde * torch.mean((Lu + fb[:, 1:-1, 1:-1, :]) ** 2)
+        elif a.w_pde > 0:
             loss = loss + a.w_pde * rc.relative_residual(pred, fb, phys)
         return loss
 
