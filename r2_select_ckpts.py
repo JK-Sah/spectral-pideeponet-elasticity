@@ -49,11 +49,14 @@ def main():
         lin[f"plain_M{M}"] = pick(S, a.runs, "linear", c)
         if M == 16:
             lin["data_only_M16"] = pick(S, a.runs, "linear", c, 0)
+            lin["residual_M16_w1e-2"] = pick(S, a.runs, "linear", c, 0.01)
     lin["fno"] = pick(S, a.runs, "linear", "fno|rel|M16|wd32md12")
     lin["fno_data_only"] = pick(S, a.runs, "linear", "fno|rel|M16|wd32md12", 0)
     lin["fno_matched"] = pick(S, a.runs, "linear", "fno|rel|M16|wd9md14")
     (out / "linear_eval.json").write_text(json.dumps(lin, indent=1))
-    (out / "linear_timing.json").write_text(json.dumps(flat(lin), indent=1))
+    # timing depends on the architecture only: one entry per architecture
+    arch = {k: v for k, v in lin.items() if k not in ("data_only_M16", "residual_M16_w1e-2", "fno_data_only")}
+    (out / "linear_timing.json").write_text(json.dumps(flat(arch), indent=1))
 
     for field in ("smooth", "rough"):
         h = {"fno": pick(S, a.runs, "hetero", f"{field}|fno"),
