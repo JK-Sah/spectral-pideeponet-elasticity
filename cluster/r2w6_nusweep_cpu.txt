@@ -1,0 +1,9 @@
+nu0.45_plain_fieldN_M16_w1e-1_s42 plain field 16 0.1 1e-3 42 --nu 0.45 --norm none
+nu0.45_plain_fieldN_M16_w1e-1_s43 plain field 16 0.1 1e-3 43 --nu 0.45 --norm none
+nu0.45_plain_fieldN_M16_w1e-1_s44 plain field 16 0.1 1e-3 44 --nu 0.45 --norm none
+nu0.499_plain_fieldN_M16_w1e-1_s42 plain field 16 0.1 1e-3 42 --nu 0.499 --norm none
+nu0.499_plain_fieldN_M16_w1e-1_s43 plain field 16 0.1 1e-3 43 --nu 0.499 --norm none
+nu0.499_plain_fieldN_M16_w1e-1_s44 plain field 16 0.1 1e-3 44 --nu 0.499 --norm none
+nu0.499_plain_fieldN_M16_w1_s42 plain field 16 1 1e-3 42 --nu 0.499 --norm none
+nu0.499_plain_fieldN_M16_w1_s43 plain field 16 1 1e-3 43 --nu 0.499 --norm none
+nu0.499_plain_fieldN_M16_w1_s44 plain field 16 1 1e-3 44 --nu 0.499 --norm none

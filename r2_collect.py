@@ -106,6 +106,28 @@ def linear(d):
     return dict(selection=sel, best=best_loss(sel), ablation_plain=abl, anchored_lr=anch, n_runs=len(runs))
 
 
+def side(d, folder, prefix):
+    """A side experiment of the manufactured family (r2_linear.py runs in their own
+    folder): residual weight, data loss and branch scaling selected on validation
+    per configuration, as for the canonical runs; closed-form rows kept apart."""
+    runs = load(f"{d}/{folder}/*.json")
+    g = defaultdict(lambda: defaultdict(list)); cf = {}
+    for r in runs:
+        a = r["args"]
+        if a["model"] == "closed_form":
+            cf[prefix(a)] = dict(r["test"], val_error=r["val_error"]); continue
+        key = f"{prefix(a)}|{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}" + (
+            f"|wd{a['fno_width']}md{a['fno_modes']}" if a["model"] == "fno" else "")
+        g[key][a["w_pde"]].append(r)
+    sel = select(g, "val_error", lambda r: r["test"]["disp_l2"])
+    for cfg, s in sel.items():
+        rs = [r for w, rr in g[cfg].items() if float(w) == s["w_star"] for r in rr]
+        for k in ("strain_l2", "stress_l2", "energy_err", "pde_mse"):
+            s[k] = ms([r["test"].get(k) for r in rs])[0]
+        s["epoch0_selected"] = sum(r["selected_epoch"] == 0 for r in rs)
+    return dict(selection=sel, best=best_loss(sel), closed_form=cf, n_runs=len(runs))
+
+
 def best_loss(sel):
     """Treat the data loss and the branch scaling as hyperparameters: among
     configurations that differ only in these, keep the one with the lowest
@@ -223,7 +245,12 @@ def main():
     ap.add_argument("--runs", default="results_revision/r2")
     ap.add_argument("--out", default="results_revision/r2/summary.json")
     a = ap.parse_args()
-    S = dict(linear=linear(a.runs), hetero=hetero(a.runs), nonlinear=nonlinear(a.runs), darcy=darcy(a.runs))
+    S = dict(linear=linear(a.runs), hetero=hetero(a.runs), nonlinear=nonlinear(a.runs), darcy=darcy(a.runs),
+             forcing=side(a.runs, "forcing", lambda a: Path(a["data"]).stem.split("_")[1]),
+             nusweep=side(a.runs, "nusweep", lambda a: f"nu{a['nu']}"),
+             ood=side(a.runs, "ood", lambda a: "K16"),
+             nsize=side(a.runs, "nsize", lambda a: f"n{a['n_train']}"),
+             r1mech=side(a.runs, "r1mech", lambda a: f"wd{a['weight_decay']}"))
     Path(a.out).write_text(json.dumps(S, indent=1))
     for part in ("linear", "hetero"):
         print(f"== {part} ({S[part]['n_runs']} runs)")
@@ -241,6 +268,13 @@ def main():
         for base, b in S[part]["best"].items():
             print(f"  {base:34s} {b['loss']:9s} w*={b['w_star']:<6g} test {b['test_mean']:.5f} +/- {b['test_std']:.5f}")
     print("== M2 ablation (plain branch):", json.dumps(S["linear"]["ablation_plain"]))
+    for part in ("forcing", "nusweep", "ood", "nsize", "r1mech"):
+        print(f"== {part} ({S[part]['n_runs']} runs); closed form:",
+              {k: round(v["disp_l2"], 7) for k, v in S[part]["closed_form"].items()})
+        for cfg, s in S[part]["selection"].items():
+            print(f"  {cfg:44s} w*={s['w_star']:<6g}{' EDGE' if s['edge'] else '':5s} test "
+                  f"{100 * s['test_mean']:.3f} +/- {100 * s['test_std']:.3f} % (n={s['n_seeds']}) "
+                  f"by w {({w: round(100 * v, 3) for w, v in s['test_by_w'].items()})}")
     print("== darcy", S["darcy"])
     print("wrote", a.out)
 
