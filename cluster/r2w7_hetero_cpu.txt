@@ -1,0 +1,45 @@
+smooth_specFN_M32_P16_w1e-1_s42 spec field 32 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M32_P16_w1e-1_s43 spec field 32 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M32_P16_w1e-1_s44 spec field 32 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w0_s42 spec field 64 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w0_s43 spec field 64 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w0_s44 spec field 64 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w1e-2_s42 spec field 64 0.01 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w1e-2_s43 spec field 64 0.01 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w1e-2_s44 spec field 64 0.01 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w1e-1_s42 spec field 64 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w1e-1_s43 spec field 64 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M64_P16_w1e-1_s44 spec field 64 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M100_P16_w0_s42 spec field 100 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M100_P16_w0_s43 spec field 100 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M100_P16_w0_s44 spec field 100 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M100_P16_w1e-2_s42 spec field 100 0.01 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M100_P16_w1e-2_s43 spec field 100 0.01 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_specFN_M100_P16_w1e-2_s44 spec field 100 0.01 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w0_s42 cnn field 32 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w0_s43 cnn field 32 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w0_s44 cnn field 32 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w1e-1_s42 cnn field 32 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w1e-1_s43 cnn field 32 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w1e-1_s44 cnn field 32 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w1_s42 cnn field 32 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w1_s43 cnn field 32 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_cnnFN_M32_w1_s44 cnn field 32 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_anchoredFN_M32_P16_w0_s42 anchored field 32 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_anchoredFN_M32_P16_w0_s43 anchored field 32 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+smooth_anchoredFN_M32_P16_w0_s44 anchored field 32 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --norm none
+rough_specFN_M64_P16_w1e-2_s42 spec field 64 0.01 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M64_P16_w1e-2_s43 spec field 64 0.01 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M64_P16_w1e-2_s44 spec field 64 0.01 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M64_P16_w1e-1_s42 spec field 64 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M64_P16_w1e-1_s43 spec field 64 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M64_P16_w1e-1_s44 spec field 64 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M100_P16_w0_s42 spec field 100 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M100_P16_w0_s43 spec field 100 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_specFN_M100_P16_w0_s44 spec field 100 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_cnnFN_M64_w0_s42 cnn field 64 0 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_cnnFN_M64_w0_s43 cnn field 64 0 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_cnnFN_M64_w0_s44 cnn field 64 0 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_cnnFN_M64_w1e-1_s42 cnn field 64 0.1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_cnnFN_M64_w1e-1_s43 cnn field 64 0.1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
+rough_cnnFN_M64_w1e-1_s44 cnn field 64 0.1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --hidden 256 --norm none
