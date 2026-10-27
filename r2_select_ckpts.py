@@ -53,9 +53,13 @@ def main():
     lin["fno"] = pick(S, a.runs, "linear", "fno|rel|M16|wd32md12")
     lin["fno_data_only"] = pick(S, a.runs, "linear", "fno|rel|M16|wd32md12", 0)
     lin["fno_matched"] = pick(S, a.runs, "linear", "fno|rel|M16|wd9md14")
+    oc = min(S["ood"]["selection"], key=lambda k: S["ood"]["selection"][k]["val_star"])
+    lin["ood_M24"] = pick(S, a.runs, "ood", oc)
+    lin["ood_M24_w1e-2"] = pick(S, a.runs, "ood", oc, 0.01)
     (out / "linear_eval.json").write_text(json.dumps(lin, indent=1))
     # timing depends on the architecture only: one entry per architecture
-    arch = {k: v for k, v in lin.items() if k not in ("data_only_M16", "residual_M16_w1e-2", "fno_data_only")}
+    arch = {k: v for k, v in lin.items()
+            if k not in ("data_only_M16", "residual_M16_w1e-2", "fno_data_only") and not k.startswith("ood")}
     (out / "linear_timing.json").write_text(json.dumps(flat(arch), indent=1))
 
     for field in ("smooth", "rough"):
