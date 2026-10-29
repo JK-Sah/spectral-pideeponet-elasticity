@@ -62,14 +62,16 @@ def main():
             if k not in ("data_only_M16", "residual_M16_w1e-2", "fno_data_only") and not k.startswith("ood")}
     (out / "linear_timing.json").write_text(json.dumps(flat(arch), indent=1))
 
+    # one entry per ledger row (Table ledgerB and the rough-field figure): cost
+    # depends on the architecture only, accuracy is taken from summary.json
+    rows = {"smooth": ["spec|field/none|M16|P16", "spec|field/none|M32|P16", "spec|field/none|M64|P16",
+                       "spec|field/none|M100|P16", "cnn|field/none|M32|P16", "anchored|field/none|M16|P16"],
+            "rough": ["spec|field/none|M64|P16", "spec|field/none|M100|P16", "cnn|field/none|M64|P16"]}
     for field in ("smooth", "rough"):
         h = {"fno": pick(S, a.runs, "hetero", f"{field}|fno"),
              "fno_data_only": pick(S, a.runs, "hetero", f"{field}|fno", 0)}
-        c = best_cfg(S, "hetero", f"{field}|spec|")
-        h["spec"] = pick(S, a.runs, "hetero", c); h["spec_data_only"] = pick(S, a.runs, "hetero", c, 0)
-        for model in ("cnn", "anchored"):
-            if any(k.startswith(f"{field}|{model}|") for k in S["hetero"]["selection"]):
-                h[model] = pick(S, a.runs, "hetero", best_cfg(S, "hetero", f"{field}|{model}|"))
+        for cfg in rows[field]:
+            h[cfg.split("|")[0] + "_" + cfg.split("|")[2]] = pick(S, a.runs, "hetero", f"{field}|{cfg}")
         (out / f"{field}_timing.json").write_text(json.dumps(flat(h), indent=1))
 
     nl_args = [json.loads(p.read_text())["args"] for p in sorted((Path(a.runs) / "nonlinear").glob("nl_*.json"))]
