@@ -21,7 +21,7 @@ neutral ink.  Every point carries a direct label in ink.
 
     python r2_figures.py
 """
-import json
+import json, os
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +34,7 @@ from cmame_extended_study import PhysicsConfig, fd_strain_stress
 
 RES = Path("results_revision")
 R2 = RES / "r2"
+TIM = Path(os.environ.get("R2_TIMING_DIR", R2 / "timing"))   # override only for smoke tests
 OUT = Path("../CompMech_submission_ready")
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -61,7 +62,7 @@ def median_single(timing, prefix):
 
 # ---------------------------------------------------------------- Fig. 11 (pareto)
 def fig_pareto():
-    T = json.loads((R2 / "timing" / "linear.json").read_text())
+    T = json.loads((TIM / "linear.json").read_text())
     fem_err = {r["res"]: r["err"] for r in json.loads((RES / "ledger.json").read_text())
                if r["bench"] == "A" and r["method"] == "fem"}
     fig, ax = plt.subplots(figsize=(5.6, 4.2))
@@ -145,7 +146,7 @@ def fig_ablation():
 
 # ---------------------------------------------------------------- Figs. 9, 10
 def fig_noise_ood():
-    ex = json.loads((R2 / "timing" / "linear_extras_v2.json").read_text())
+    ex = json.loads((TIM / "linear_extras_v2.json").read_text())
     models = (("closed_form", "Closed-form read-out", C_CF, "-*"),
               ("plain_M16", "Spectral DeepONet, $M$=16", C_SPEC, "-D"),
               ("ood_M24", "Spectral DeepONet, $M$=24", C_SPEC, "--d"),
@@ -178,7 +179,7 @@ def fig_noise_ood():
 
 # ---------------------------------------------------------------- Figs. 3, 4
 def fig_fields():
-    z = np.load(R2 / "timing" / "linear_extras_v2.snapshot.npz")
+    z = np.load(TIM / "linear_extras_v2.snapshot.npz")
     ut, up = z["u_true"], z["u_pred_plain_M16"]
     fig, axs = plt.subplots(2, 3, figsize=(9.6, 5.6), constrained_layout=True)
     for r, (c, name) in enumerate(((0, "u_x"), (1, "u_y"))):
@@ -210,6 +211,131 @@ def fig_fields():
     fig.savefig(OUT / "Figure_4_predicted_stress_components.png"); plt.close(fig)
 
 
+# ---------------------------------------------------------------- heterogeneous helpers
+HET = S["hetero"]["selection"]
+REFINE = {f: json.loads((RES / "r1" / "refine" / f"{f}.json").read_text())["errors"] for f in ("smooth", "rough")}
+LEARNED_HET = {"smooth": (("fno", "smooth|fno", "P", C_FNO, "FNO"),
+                          ("spec_M32", "smooth|spec|field/none|M32|P16", "D", C_SPEC, "Spectral DeepONet, $M$=32"),
+                          ("cnn_M32", "smooth|cnn|field/none|M32|P16", "s", C_SPEC, "Spectral, conv. encoder")),
+               "rough": (("fno", "rough|fno", "P", C_FNO, "FNO"),
+                         ("spec_M64", "rough|spec|field/none|M64|P16", "D", C_SPEC, "Spectral DeepONet, $M$=64"),
+                         ("cnn_M64", "rough|cnn|field/none|M64|P16", "s", C_SPEC, "Spectral, conv. encoder"))}
+
+
+def het_timing(field):
+    return json.loads((TIM / f"{field}.json").read_text())
+
+
+def sv_from_energy(energy):
+    e = np.concatenate([[0.0], np.asarray(energy)])
+    d = np.clip(np.diff(e), 0, None)
+    return np.sqrt(d / d[0])
+
+
+# ---------------------------------------------------------------- POD spectra
+def fig_podspectrum():
+    fig, ax = plt.subplots(figsize=(5.2, 3.8))
+    sv = np.asarray(json.loads((RES / "rom_baseline.json").read_text())["singular_values"])
+    ax.semilogy(np.arange(1, len(sv) + 1), sv / sv[0], "-o", ms=3.5, color=INK, label="Manufactured (fixed operator)")
+    for field, st in (("smooth", "-"), ("rough", "--")):
+        s_ = sv_from_energy(het_timing(field)["pod"]["energy"])[:256]
+        ax.semilogy(np.arange(1, len(s_) + 1), s_, st, color=C_ROM, label=f"{field.capitalize()} modulus field")
+    ax.axvline(32, color="0.6", lw=0.8)
+    lbl(ax, 32, 1e-3, "$2\\times16$ modes", dx=4, dy=0)
+    ax.set_xlabel("POD mode index"); ax.set_ylabel("Normalized singular value")
+    ax.set_title("POD singular values of the solution families")
+    ax.legend(fontsize=7.2, framealpha=0.95)
+    fig.savefig(OUT / "Figure_12_pod_spectrum.pdf"); plt.close(fig)
+
+
+# ---------------------------------------------------------------- ROM against rank
+def fig_romcliff():
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9.2, 3.5))
+    for field, st in (("smooth", "-s"), ("rough", "--s")):
+        T = het_timing(field)
+        r = [x["rank"] for x in T["rom"]]
+        mfc = "white" if st.startswith("--") else C_ROM
+        a.plot(r, [x["rel_err"] for x in T["rom"]], st, color=C_ROM, mfc=mfc, label=f"POD--Galerkin, {field}")
+        a.plot(r, [x["projection_floor"] for x in T["rom"]], ":" , color=C_ROM, lw=1.0)
+        a.axhline(REFINE[field]["28x28"], color=INK, lw=0.9, ls="--" if field == "rough" else "-")
+        lbl(a, r[-1], REFINE[field]["28x28"], f"FEM $28\\times28$, {field}", dx=-4, dy=3, ha="right")
+        b.plot(r, [x["field_to_field_ms"] for x in T["rom"]], st, color=C_ROM, mfc=mfc, label=f"POD--Galerkin, {field}")
+        fem = next(x for x in T["fem"] if x["nodes"] == 29)["field_to_field_ms"]
+        b.axhline(fem, color=INK, lw=0.9, ls="--" if field == "rough" else "-")
+        lbl(b, r[0], fem, f"FEM $28\\times28$, {field}", dx=0, dy=3)
+    a.set_yscale("log"); a.set_xlabel("POD rank $r$"); a.set_ylabel(r"Displacement relative $L^2$ error")
+    a.set_title("(a) Reduced-model error against rank (dotted: projection floor)")
+    b.set_xlabel("POD rank $r$"); b.set_ylabel("Single-query cost (ms)")
+    b.set_title("(b) Reduced-model cost against rank")
+    a.legend(fontsize=7, framealpha=0.95); b.legend(fontsize=7, framealpha=0.95)
+    fig.tight_layout()
+    fig.savefig(OUT / "Figure_13_rom_cliff.pdf"); plt.close(fig)
+
+
+# ---------------------------------------------------------------- smooth and rough planes
+def fig_crossover():
+    fig, axs = plt.subplots(1, 2, figsize=(9.4, 4.0), sharey=True)
+    for ax, field, title in ((axs[0], "smooth", "(a) Smooth modulus field"), (axs[1], "rough", "(b) Rough modulus field")):
+        T = het_timing(field)
+        ax.plot([x["field_to_field_ms"] for x in T["rom"]], [x["rel_err"] for x in T["rom"]], "-s", color=C_ROM,
+                label="POD--Galerkin (rank $r$)")
+        for x in T["rom"]:
+            if x["rank"] in (32, 128, 512):
+                lbl(ax, x["field_to_field_ms"], x["rel_err"], f"$r$={x['rank']}", dx=-4, dy=6, ha="right")
+        fem = sorted(T["fem"], key=lambda x: x["nodes"])
+        fy = [REFINE[field][f"{x['nodes'] - 1}x{x['nodes'] - 1}"] for x in fem]
+        ax.plot([x["field_to_field_ms"] for x in fem], fy, "-o", color=INK, label="Q4 FEM per query (mesh)")
+        for x, y in zip(fem, fy):
+            lbl(ax, x["field_to_field_ms"], y, f"{x['nodes'] - 1}$\\times${x['nodes'] - 1}", dx=5, dy=-10)
+        for prefix, key, mk, col, name in LEARNED_HET[field]:
+            ax.plot([median_single(T, prefix)], [HET[key]["test_mean"]], mk, ms=8, color=col, label=name,
+                    mfc="white" if mk == "s" else col)
+        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("Single-query cost (ms)"); ax.set_title(title)
+        ax.legend(fontsize=6.8, framealpha=0.95, loc="lower left")
+    axs[0].set_ylabel(r"Displacement relative $L^2$ error")
+    fig.tight_layout()
+    fig.savefig(OUT / "Figure_14_crossover.pdf"); plt.close(fig)
+
+
+# ---------------------------------------------------------------- finite strain
+def fig_nonlinear():
+    T = json.loads((TIM / "nonlinear.json").read_text())
+    NL = S["nonlinear"]; c = NL["classical"]
+    fig, ax = plt.subplots(figsize=(5.6, 4.2))
+    rows = [x for x in c["rank_sweep_by_n0"]["2"] if f"pod_galerkin_r{x['r']}|n0=2" in T["classical"]]
+    xs = [T["classical"][f"pod_galerkin_r{x['r']}|n0=2"]["median_ms"] for x in rows]
+    ys = [x["test"] for x in rows]
+    ax.plot(xs, ys, "-s", color=C_ROM, label="POD--Galerkin, 2 increments (rank $r$)")
+    for x, y, rw in zip(xs, ys, rows):
+        lbl(ax, x, y, f"$r$={rw['r']}", dx=6, dy=-2)
+    dk = next(k for k in T["classical"] if k.startswith("pod_deim") and k.endswith("n0=2"))
+    dv = c["increments"][dk.split("|")[0]]["2"]
+    ax.plot([T["classical"][dk]["median_ms"]], [dv["err"]], "^", color=C_ROM, mfc="white", ms=8,
+            label=f"POD--DEIM, $r$=32, $m$=256 ({dv['div']} diverged)")
+    newton = T["classical"]["newton_fem|n0=3"]["median_ms"]
+    ax.axvline(newton, color=INK, ls="--", lw=1.0)
+    ax.annotate(f"Newton-FEM reference, 3 increments ({newton:.0f} ms)", xy=(newton, 0.5),
+                xycoords=("data", "axes fraction"), rotation=90, fontsize=7.2, color=INK,
+                ha="right", va="center", xytext=(-3, 0), textcoords="offset points")
+    for prefix, key, mk, col, name in (("fno", "fno|rel", "P", C_FNO, "FNO"),
+                                       ("spec", NL["spec_selected"], "D", C_SPEC, "Spectral DeepONet, $M$=64")):
+        ax.plot([median_single(T, prefix)], [NL[key]["test"][0]], mk, ms=8, color=col, label=name)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel("Single-query cost (ms)"); ax.set_ylabel(r"Displacement relative $L^2$ error")
+    ax.set_title("Finite-strain hyperelasticity: error against single-query cost")
+    ax.legend(fontsize=6.8, framealpha=0.95, loc="lower left")
+    fig.savefig(OUT / "Figure_15_nonlinear.pdf"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig_pareto(); fig_ablation(); fig_noise_ood(); fig_fields()
-    print("wrote Figures 3, 4, 5, 9, 10, 11")
+    import sys
+    todo = sys.argv[1:] or ["linear", "hetero", "nonlinear"]
+    if "linear" in todo:
+        fig_pareto(); fig_ablation(); fig_noise_ood(); fig_fields()
+        print("wrote Figures 3, 4, 5, 9, 10, 11")
+    if "hetero" in todo:
+        fig_podspectrum(); fig_romcliff(); fig_crossover()
+        print("wrote Figures 12, 13, 14")
+    if "nonlinear" in todo:
+        fig_nonlinear()
+        print("wrote Figure 15")
