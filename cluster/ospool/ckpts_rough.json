@@ -1,0 +1,6 @@
+{
+ "fno|s0": "tr_rough_fno.pt",
+ "spec_M64|s0": "tr_rough_spec_M64.pt",
+ "spec_M100|s0": "tr_rough_spec_M100.pt",
+ "cnn_M64|s0": "tr_rough_cnn_M64.pt"
+}

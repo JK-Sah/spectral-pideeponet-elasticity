@@ -1,0 +1,9 @@
+{
+ "fno|s0": "tr_smooth_fno.pt",
+ "spec_M16|s0": "tr_smooth_spec_M16.pt",
+ "spec_M32|s0": "tr_smooth_spec_M32.pt",
+ "spec_M64|s0": "tr_smooth_spec_M64.pt",
+ "spec_M100|s0": "tr_smooth_spec_M100.pt",
+ "cnn_M32|s0": "tr_smooth_cnn_M32.pt",
+ "anchored_M16|s0": "tr_smooth_anchored_M16.pt"
+}

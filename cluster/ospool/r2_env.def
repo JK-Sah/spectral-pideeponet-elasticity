@@ -1,0 +1,19 @@
+Bootstrap: docker
+From: hub.opensciencegrid.org/htc/ubuntu:22.04
+
+# Environment for the CM-26-0573 second-revision runs on the OSPool.  Package
+# versions match the RIT cluster environment that produced the earlier R2
+# results (NumPy 2.0.2, SciPy 1.13.1, PyTorch 2.8.0), so new and old runs differ
+# only in hardware.  Build on the access point as the OSPool documentation
+# describes (APPTAINER_CACHEDIR etc. set first):
+#   apptainer build --ignore-proot r2_env_v1.sif r2_env.def
+
+%post
+    apt-get update -y
+    apt-get install -y --no-install-recommends python3 python3-pip
+    rm -rf /var/lib/apt/lists/*
+    python3 -m pip install --no-cache-dir numpy==2.0.2 scipy==1.13.1 pandas==2.2.3 matplotlib==3.9.4
+    python3 -m pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cu126
+
+%test
+    python3 -c "import numpy, scipy, torch; print(numpy.__version__, scipy.__version__, torch.__version__)"

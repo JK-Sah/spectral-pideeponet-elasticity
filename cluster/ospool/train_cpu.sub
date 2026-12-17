@@ -1,0 +1,20 @@
+# R2 training runs on the OSPool (cpu), one job per line of list_cpu.txt.
+# Replace apXX and USERNAME with the access point and user name before submitting.
+universe                = container
+container_image         = osdf:///ospool/apXX/data/USERNAME/r2_env_v1.sif
+executable              = run_job.sh
+arguments               = $(tag)
+transfer_input_files    = code.tar.gz, jobs.txt, data/$(datafile)
+transfer_output_files   = $(tag).json, $(tag).pt
+transfer_output_remaps  = "$(tag).json = results/$(dir)/$(tag).json; $(tag).pt = results/$(dir)/ckpt/$(tag).pt"
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+log                     = logs/$(tag).log
+output                  = logs/$(tag).out
+error                   = logs/$(tag).err
+request_cpus            = 4
+request_memory          = 16GB
+request_disk            = 10GB
+environment             = "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4"
++JobDurationCategory    = "Medium"
+queue tag, dir, datafile from list_cpu.txt
