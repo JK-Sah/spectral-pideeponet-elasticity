@@ -22,7 +22,7 @@ Notebook cells (one line each):
     !python /kaggle/input/<dataset>/kaggle_run.py --gen bumps patch
     !python /kaggle/input/<dataset>/kaggle_run.py --timing smooth --reps 1
 """
-import argparse, json, os, shutil, subprocess, sys, tarfile, time
+import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -69,10 +69,25 @@ def code_dir():
 
 
 def find_data(name):
-    """A data file from this dataset, another attached dataset, or this session's output."""
-    for p in [HERE / name, WORK / "data" / name, *INPUT.glob(f"*/{name}"), *INPUT.glob(f"*/data/{name}")]:
+    """A data file from this dataset, another attached dataset, or this session's
+    output.  Files too large for one upload are stored as name.partNN pieces and
+    are joined in /kaggle/temp, then checked against data.md5."""
+    for p in [HERE / name, WORK / "data" / name, TMP / "data" / name,
+              *INPUT.glob(f"*/{name}"), *INPUT.glob(f"*/data/{name}")]:
         if p.exists():
             return p
+    parts = sorted(HERE.glob(f"{name}.part*"))
+    if parts:
+        out = TMP / "data" / name
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with open(out, "wb") as f:
+            for q in parts:
+                f.write(q.read_bytes())
+        want = dict(l.split()[::-1] for l in (HERE / "data.md5").read_text().splitlines() if l.strip())
+        got = hashlib.md5(out.read_bytes()).hexdigest()
+        if want.get(name) != got:
+            raise RuntimeError(f"{name}: checksum {got} does not match data.md5")
+        return out
     raise FileNotFoundError(name)
 
 
