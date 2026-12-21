@@ -17,10 +17,10 @@ list_gpu.txt, ckpts_<bench>.json and the data files (see README.md).
      .../ckpt/ (checkpoints), which "Save Version" keeps.
 
 Notebook cells (one line each):
-    !python /kaggle/input/<dataset>/kaggle_run.py --queue cpu --hours 10
-    !python /kaggle/input/<dataset>/kaggle_run.py --queue gpu --parallel 2 --hours 10
-    !python /kaggle/input/<dataset>/kaggle_run.py --gen bumps patch
-    !python /kaggle/input/<dataset>/kaggle_run.py --timing smooth --reps 1
+    !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --queue cpu --hours 10
+    !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --queue gpu --parallel 2 --hours 10
+    !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --gen bumps patch
+    !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --timing smooth --reps 1
 """
 import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, time
 from pathlib import Path
@@ -73,7 +73,7 @@ def find_data(name):
     output.  Files too large for one upload are stored as name.partNN pieces and
     are joined in /kaggle/temp, then checked against data.md5."""
     for p in [HERE / name, WORK / "data" / name, TMP / "data" / name,
-              *INPUT.glob(f"*/{name}"), *INPUT.glob(f"*/data/{name}")]:
+              *INPUT.glob(f"**/data/{name}"), *INPUT.glob(f"**/{name}")]:
         if p.exists():
             return p
     parts = sorted(HERE.glob(f"{name}.part*"))
@@ -96,7 +96,7 @@ def done(folder, tag):
     here = WORK / "results" / folder / f"{tag}.json"
     if here.exists():
         return True
-    for p in INPUT.glob(f"*/results/{folder}/{tag}.json"):
+    for p in INPUT.glob(f"**/results/{folder}/{tag}.json"):   # Kaggle mounts inputs at varying depths
         here.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(p, here)
         ck = p.parent / "ckpt" / f"{tag}.pt"

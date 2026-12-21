@@ -23,10 +23,10 @@ output is kept:
 
 | Session | Accelerator | Cell |
 |---|---|---|
-| forcing data (first, minutes) | None | `!python /kaggle/input/cmame-r2/kaggle_run.py --gen bumps patch` |
-| CPU runs | None | `!python /kaggle/input/cmame-r2/kaggle_run.py --queue cpu --parallel 2 --hours 10` |
-| GPU runs | GPU T4 x2 | `!python /kaggle/input/cmame-r2/kaggle_run.py --queue gpu --parallel 2 --hours 10` |
-| timing (after the `tr_*` runs) | None | `!python /kaggle/input/cmame-r2/kaggle_run.py --timing smooth` (and linear, rough, nonlinear) |
+| forcing data (first, minutes) | None | `!python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --gen bumps patch` |
+| CPU runs | None | `!python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --queue cpu --parallel 2 --hours 10` |
+| GPU runs | GPU T4 x2 | `!python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --queue gpu --parallel 2 --hours 10` |
+| timing (after the `tr_*` runs) | None | `!python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --timing smooth` (and linear, rough, nonlinear) |
 
 The forcing-family GPU runs need the regenerated data: attach the output of the
 `--gen` version. Its `results/gen/forcing_<kind>_classical.json` must reproduce
