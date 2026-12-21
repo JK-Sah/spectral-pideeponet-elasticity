@@ -30,6 +30,9 @@ WORK = Path(os.environ.get("R2_WORK", "/kaggle/working"))
 TMP = Path(os.environ.get("R2_TMP", "/kaggle/temp"))
 INPUT = Path(os.environ.get("R2_INPUT", "/kaggle/input"))
 PINS = "numpy==2.0.2 scipy==1.13.1 pandas==2.2.3 matplotlib==3.9.4"
+# Kaggle sets a Jupyter-only matplotlib backend that the pinned
+# environment does not have.
+os.environ["MPLBACKEND"] = "Agg"
 
 
 def sh(cmd, **kw):
@@ -60,11 +63,18 @@ def environment(python):
 
 
 def code_dir():
+    """The R2 code under /kaggle/temp/r2/code.  Kaggle unpacks an uploaded
+    code.tar.gz into a folder (HERE/code/code), so take that copy when the
+    archive itself is not there."""
     d = TMP / "r2"
     if not (d / "code").exists():
         d.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(HERE / "code.tar.gz") as t:
-            t.extractall(d)
+        if (HERE / "code.tar.gz").exists():
+            with tarfile.open(HERE / "code.tar.gz") as t:
+                t.extractall(d)
+        else:
+            src = next(q.parent for q in HERE.glob("**/r2_linear.py"))
+            shutil.copytree(src, d / "code")
     return d
 
 
