@@ -9,6 +9,7 @@ results_revision/r2/timing/, and the finite-element mesh errors of
 results_revision/ledger.json, which the retraining does not change).  Nothing
 is typed in by hand; a missing input raises.
 
+  Figure_1_method_schematic     workflow of the physics-informed spectral DeepONet
   Figure_11_pareto              fixed-operator benchmark, error vs single-query cost
   Figure_5_ablation_studies     residual weight (validation) and training-set size
   Figure_3/4 fields             displacement and stress of the selected spectral branch
@@ -34,7 +35,9 @@ from cmame_extended_study import PhysicsConfig, fd_strain_stress
 
 RES = Path("results_revision")
 R2 = RES / "r2"
-TIM = Path(os.environ.get("R2_TIMING_DIR", R2 / "timing"))   # override only for smoke tests
+EVAL = R2 / "timing"                                          # noise and out-of-distribution errors
+TIM = Path(os.environ.get("R2_TIMING_DIR", EVAL / "merged"))  # costs: median of the timing passes, from
+                                                              # r2_timing_tables.py
 OUT = Path("../CompMech_submission_ready")
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -60,6 +63,42 @@ def median_single(timing, prefix):
     return float(np.median(v))
 
 
+# ---------------------------------------------------------------- Fig. 1 (schematic)
+def fig_schematic():
+    fig, ax = plt.subplots(figsize=(11.2, 3.7))
+    ax.set_xlim(0, 112); ax.set_ylim(0, 37); ax.axis("off")
+    boxes = {  # name: (centre x, centre y, width, height, heading, formula lines)
+        "force": (11, 28, 20, 9.5, "Input body-force field", [r"$\mathbf{f}(x,y)=[f_x,\,f_y]$"]),
+        "branch": (38, 28, 20, 9.5, "Branch network", [r"$B_\theta(\mathbf{f})$"]),
+        "coef": (69, 28, 21, 9.5, "Spectral coefficients", [r"$c^{(x)}_{mn},\ c^{(y)}_{mn}$"]),
+        "recon": (100, 28, 23, 9.5, "Sine reconstruction",
+                  [r"$\hat{u}_\alpha=\sum_{m,n}c^{(\alpha)}_{mn}\,\phi_{mn}$"]),
+        "basis": (38, 8.5, 25, 13, "Boundary-compatible basis",
+                  [r"$\phi_{mn}=\sin(m\pi x)\,\sin(n\pi y)$", r"$\hat{\mathbf{u}}=\mathbf{0}$ on $\partial\Omega$"]),
+        "res": (69, 8.5, 28, 13, "Physics residual loss",
+                [r"$\mathcal{L}_{\mathrm{PDE}}=\langle\|\mathcal{R}(\hat{\mathbf{u}};\mathbf{f})\|_2^2\rangle\,/\,"
+                 r"\langle\|\mathbf{f}\|_2^2\rangle$",
+                 r"$\mathcal{R}=\nabla\cdot\sigma(\hat{\mathbf{u}})+\mathbf{f}$"]),
+        "diag": (100, 8.5, 23, 13, "Training and mechanics\ndiagnostics",
+                 [r"$\hat{\mathbf{u}},\ \varepsilon,\ \sigma,\ W,\ \mathcal{R}$"])}
+    for x, y, w, h, head, lines in boxes.values():
+        ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fc="#f6f7fb", ec=INK, lw=0.9))
+        rows = head.split("\n") + lines
+        step = 3.3
+        for i, t in enumerate(rows):
+            ax.text(x, y + step * ((len(rows) - 1) / 2 - i), t, ha="center", va="center", fontsize=8.6, color="black")
+    def edge(n, side):
+        x, y, w, h = boxes[n][:4]
+        return {"r": (x + w / 2, y), "l": (x - w / 2, y), "t": (x, y + h / 2), "b": (x, y - h / 2)}[side]
+    for a, sa, b, sb in (("force", "r", "branch", "l"), ("branch", "r", "coef", "l"), ("coef", "r", "recon", "l"),
+                         ("branch", "b", "basis", "t"), ("basis", "r", "res", "l"), ("res", "t", "coef", "b"),
+                         ("res", "r", "diag", "l"), ("recon", "b", "diag", "t")):
+        ax.annotate("", xy=edge(b, sb), xytext=edge(a, sa),
+                    arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.1, shrinkA=0, shrinkB=0))
+    ax.text(56, 36, "Physics-informed spectral DeepONet: workflow", ha="center", va="center", fontsize=10.5)
+    fig.savefig(OUT / "Figure_1_method_schematic.pdf"); plt.close(fig)
+
+
 # ---------------------------------------------------------------- Fig. 11 (pareto)
 def fig_pareto():
     T = json.loads((TIM / "linear.json").read_text())
@@ -69,14 +108,13 @@ def fig_pareto():
     fx = [r["amortized_ms"] for r in T["fem"]]; fy = [fem_err[r["res"]] for r in T["fem"]]
     ax.plot(fx, fy, "-o", color=INK, label="Q4 FEM, factorization reuse (mesh)")
     for x, y, r in zip(fx, fy, T["fem"]):
-        first = r["res"] == T["fem"][0]["res"]
-        lbl(ax, x, y, f"{r['res'] - 1}$\\times${r['res'] - 1}", dx=-7 if first else 2,
-            dy=-3 if first else -12, ha="right" if first else "left")
+        dx, dy, ha = {15: (5, 4, "left"), 57: (4, 5, "left"), 113: (-3, -12, "right")}.get(r["res"], (4, 5, "left"))
+        lbl(ax, x, y, f"{r['res'] - 1}$\\times${r['res'] - 1}", dx=dx, dy=dy, ha=ha)
     rom = [r for r in T["rom"]]
     ax.plot([r["field_to_field_ms"] for r in rom], [r["rel_err"] for r in rom], "-s", color=C_ROM,
-            label="POD--Galerkin (rank $r$)")
-    place = {8: (-6, -2, "right"), 16: (7, -1, "left"), 32: (-4, 6, "left"), 64: (-4, -11, "left"),
-             128: (-2, 6, "left")}
+            label="POD\u2013Galerkin (rank $r$)")
+    place = {8: (-6, -2, "right"), 16: (7, -1, "left"), 32: (-7, -3, "right"), 64: (0, -12, "center"),
+             128: (7, -3, "left")}
     for r in rom:
         dx, dy, ha = place.get(r["rank"], (4, 4, "left"))
         lbl(ax, r["field_to_field_ms"], r["rel_err"], f"$r$={r['rank']}", dx=dx, dy=dy, ha=ha)
@@ -98,7 +136,7 @@ def fig_pareto():
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Single-query cost (ms)"); ax.set_ylabel(r"Displacement relative $L^2$ error")
     ax.set_title("Fixed-operator benchmark: error against single-query cost")
-    ax.set_ylim(1e-7, 1.5)
+    ax.set_ylim(1e-7, 1.5); ax.set_xlim(0.018, 40)
     ax.legend(fontsize=6.8, loc="upper right", framealpha=0.95)
     fig.savefig(OUT / "Figure_11_pareto.pdf"); plt.close(fig)
 
@@ -146,7 +184,7 @@ def fig_ablation():
 
 # ---------------------------------------------------------------- Figs. 9, 10
 def fig_noise_ood():
-    ex = json.loads((TIM / "linear_extras_v2.json").read_text())
+    ex = json.loads((EVAL / "linear_extras_v2.json").read_text())
     models = (("closed_form", "Closed-form read-out", C_CF, "-*"),
               ("plain_M16", "Spectral DeepONet, $M$=16", C_SPEC, "-D"),
               ("ood_M24", "Spectral DeepONet, $M$=24", C_SPEC, "--d"),
@@ -179,7 +217,7 @@ def fig_noise_ood():
 
 # ---------------------------------------------------------------- Figs. 3, 4
 def fig_fields():
-    z = np.load(TIM / "linear_extras_v2.snapshot.npz")
+    z = np.load(EVAL / "linear_extras_v2.snapshot.npz")
     ut, up = z["u_true"], z["u_pred_plain_M16"]
     fig, axs = plt.subplots(2, 3, figsize=(9.6, 5.6), constrained_layout=True)
     for r, (c, name) in enumerate(((0, "u_x"), (1, "u_y"))):
@@ -255,14 +293,15 @@ def fig_romcliff():
         T = het_timing(field)
         r = [x["rank"] for x in T["rom"]]
         mfc = "white" if st.startswith("--") else C_ROM
-        a.plot(r, [x["rel_err"] for x in T["rom"]], st, color=C_ROM, mfc=mfc, label=f"POD--Galerkin, {field}")
+        a.plot(r, [x["rel_err"] for x in T["rom"]], st, color=C_ROM, mfc=mfc, label=f"POD\u2013Galerkin, {field}")
         a.plot(r, [x["projection_floor"] for x in T["rom"]], ":" , color=C_ROM, lw=1.0)
         a.axhline(REFINE[field]["28x28"], color=INK, lw=0.9, ls="--" if field == "rough" else "-")
-        lbl(a, r[-1], REFINE[field]["28x28"], f"FEM $28\\times28$, {field}", dx=-4, dy=3, ha="right")
-        b.plot(r, [x["field_to_field_ms"] for x in T["rom"]], st, color=C_ROM, mfc=mfc, label=f"POD--Galerkin, {field}")
+        lbl(a, r[-1], REFINE[field]["28x28"], f"FEM $28\\times28$, {field}", dx=-4, dy=3 if field == "smooth" else -9,
+            ha="right")
+        b.plot(r, [x["field_to_field_ms"] for x in T["rom"]], st, color=C_ROM, mfc=mfc, label=f"POD\u2013Galerkin, {field}")
         fem = next(x for x in T["fem"] if x["nodes"] == 29)["field_to_field_ms"]
         b.axhline(fem, color=INK, lw=0.9, ls="--" if field == "rough" else "-")
-        lbl(b, r[0], fem, f"FEM $28\\times28$, {field}", dx=0, dy=3)
+    lbl(b, r[0], fem, "FEM $28\\times28$, both fields", dx=0, dy=4)
     a.set_yscale("log"); a.set_xlabel("POD rank $r$"); a.set_ylabel(r"Displacement relative $L^2$ error")
     a.set_title("(a) Reduced-model error against rank (dotted: projection floor)")
     b.set_xlabel("POD rank $r$"); b.set_ylabel("Single-query cost (ms)")
@@ -278,15 +317,15 @@ def fig_crossover():
     for ax, field, title in ((axs[0], "smooth", "(a) Smooth modulus field"), (axs[1], "rough", "(b) Rough modulus field")):
         T = het_timing(field)
         ax.plot([x["field_to_field_ms"] for x in T["rom"]], [x["rel_err"] for x in T["rom"]], "-s", color=C_ROM,
-                label="POD--Galerkin (rank $r$)")
+                label="POD\u2013Galerkin (rank $r$)")
         for x in T["rom"]:
             if x["rank"] in (32, 128, 512):
-                lbl(ax, x["field_to_field_ms"], x["rel_err"], f"$r$={x['rank']}", dx=-4, dy=6, ha="right")
+                lbl(ax, x["field_to_field_ms"], x["rel_err"], f"$r$={x['rank']}", dx=5, dy=5)
         fem = sorted(T["fem"], key=lambda x: x["nodes"])
         fy = [REFINE[field][f"{x['nodes'] - 1}x{x['nodes'] - 1}"] for x in fem]
         ax.plot([x["field_to_field_ms"] for x in fem], fy, "-o", color=INK, label="Q4 FEM per query (mesh)")
         for x, y in zip(fem, fy):
-            lbl(ax, x["field_to_field_ms"], y, f"{x['nodes'] - 1}$\\times${x['nodes'] - 1}", dx=5, dy=-10)
+            lbl(ax, x["field_to_field_ms"], y, f"{x['nodes'] - 1}$\\times${x['nodes'] - 1}", dx=-5, dy=-10, ha="right")
         for prefix, key, mk, col, name in LEARNED_HET[field]:
             ax.plot([median_single(T, prefix)], [HET[key]["test_mean"]], mk, ms=8, color=col, label=name,
                     mfc="white" if mk == "s" else col)
@@ -305,13 +344,13 @@ def fig_nonlinear():
     rows = [x for x in c["rank_sweep_by_n0"]["2"] if f"pod_galerkin_r{x['r']}|n0=2" in T["classical"]]
     xs = [T["classical"][f"pod_galerkin_r{x['r']}|n0=2"]["median_ms"] for x in rows]
     ys = [x["test"] for x in rows]
-    ax.plot(xs, ys, "-s", color=C_ROM, label="POD--Galerkin, 2 increments (rank $r$)")
+    ax.plot(xs, ys, "-s", color=C_ROM, label="POD\u2013Galerkin, 2 increments (rank $r$)")
     for x, y, rw in zip(xs, ys, rows):
         lbl(ax, x, y, f"$r$={rw['r']}", dx=6, dy=-2)
     dk = next(k for k in T["classical"] if k.startswith("pod_deim") and k.endswith("n0=2"))
     dv = c["increments"][dk.split("|")[0]]["2"]
     ax.plot([T["classical"][dk]["median_ms"]], [dv["err"]], "^", color=C_ROM, mfc="white", ms=8,
-            label=f"POD--DEIM, $r$=32, $m$=256 ({dv['div']} diverged)")
+            label=f"POD\u2013DEIM, $r$=32, $m$=256 ({dv['div']} diverged)")
     newton = T["classical"]["newton_fem|n0=3"]["median_ms"]
     ax.axvline(newton, color=INK, ls="--", lw=1.0)
     ax.annotate(f"Newton-FEM reference, 3 increments ({newton:.0f} ms)", xy=(newton, 0.5),
@@ -329,7 +368,10 @@ def fig_nonlinear():
 
 if __name__ == "__main__":
     import sys
-    todo = sys.argv[1:] or ["linear", "hetero", "nonlinear"]
+    todo = sys.argv[1:] or ["schematic", "linear", "hetero", "nonlinear"]
+    if "schematic" in todo:
+        fig_schematic()
+        print("wrote Figure 1")
     if "linear" in todo:
         fig_pareto(); fig_ablation(); fig_noise_ood(); fig_fields()
         print("wrote Figures 3, 4, 5, 9, 10, 11")
