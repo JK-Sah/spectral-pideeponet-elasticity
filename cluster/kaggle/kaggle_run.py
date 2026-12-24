@@ -186,6 +186,9 @@ def main():
     ap.add_argument("--gen", nargs="*", help="regenerate forcing families (bumps, patch)")
     ap.add_argument("--timing", help="time one benchmark: linear, smooth, rough or nonlinear")
     ap.add_argument("--reps", type=int, default=1)
+    ap.add_argument("--threads", type=int, default=2,
+                    help="threads for --timing: the physical cores (a Kaggle CPU session has 4 vCPUs on 2 cores, "
+                         "and 4 threads slow the dense reduced-order algebra several times over)")
     ap.add_argument("--python", default="", help="use this interpreter instead of building one (tests)")
     a = ap.parse_args()
     py = environment(a.python)
@@ -210,9 +213,12 @@ def main():
         extra = f"--data {find_data(data)}" if data else ""
         if b == "nonlinear":
             extra += " --n0 1 2 3 6 --ranks 4 8 16 24 32 48 64 96 128"
+        for v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+            os.environ[v] = str(a.threads)      # before NumPy loads its BLAS
+        sh(f"lscpu > {WORK / 'results' / 'timing' / 'lscpu.txt'}")
         for r in range(1, a.reps + 1):
             out = WORK / "results" / "timing" / f"timing_{b}_kaggle_{int(time.time())}.json"
-            sh(f"cd {base} && {py} code/{script} --ckpts ckpts_{b}.json --threads 4 {extra} --out {out}")
+            sh(f"cd {base} && {py} code/{script} --ckpts ckpts_{b}.json --threads {a.threads} {extra} --out {out}")
     if a.queue:
         run_queue(a, py, base)
 

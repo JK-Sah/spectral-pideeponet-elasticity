@@ -1,51 +1,9 @@
-rough_fno_w3_s42 r2_hetero.py fno rel 16 3 1e-3 42 --data hetero_rough.npz
-rough_fno_w3_s43 r2_hetero.py fno rel 16 3 1e-3 43 --data hetero_rough.npz
-rough_fno_w3_s44 r2_hetero.py fno rel 16 3 1e-3 44 --data hetero_rough.npz
-rough_fno_w10_s42 r2_hetero.py fno rel 16 10 1e-3 42 --data hetero_rough.npz
-rough_fno_w10_s43 r2_hetero.py fno rel 16 10 1e-3 43 --data hetero_rough.npz
-rough_fno_w10_s44 r2_hetero.py fno rel 16 10 1e-3 44 --data hetero_rough.npz
-rough_fno_w30_s42 r2_hetero.py fno rel 16 30 1e-3 42 --data hetero_rough.npz
-rough_fno_w30_s43 r2_hetero.py fno rel 16 30 1e-3 43 --data hetero_rough.npz
-rough_fno_w30_s44 r2_hetero.py fno rel 16 30 1e-3 44 --data hetero_rough.npz
-nl_specFN_s333 r2_nonlinear.py spec field 64 0 1e-3 333 --data nonlinear.npz --norm none
-bumps_fno_w1e-3_s44 r2_linear.py fno rel 16 0.001 1e-3 44 --data forcing_bumps_v2.npz
-bumps_fno_w1e-2_s42 r2_linear.py fno rel 16 0.01 1e-3 42 --data forcing_bumps_v2.npz
-bumps_fno_w1e-2_s43 r2_linear.py fno rel 16 0.01 1e-3 43 --data forcing_bumps_v2.npz
-bumps_fno_w1e-2_s44 r2_linear.py fno rel 16 0.01 1e-3 44 --data forcing_bumps_v2.npz
-bumps_fno_w1e-1_s42 r2_linear.py fno rel 16 0.1 1e-3 42 --data forcing_bumps_v2.npz
-bumps_fno_w1e-1_s43 r2_linear.py fno rel 16 0.1 1e-3 43 --data forcing_bumps_v2.npz
-bumps_fno_w1e-1_s44 r2_linear.py fno rel 16 0.1 1e-3 44 --data forcing_bumps_v2.npz
-patch_fno_w0_s42 r2_linear.py fno rel 16 0 1e-3 42 --data forcing_patch_v2.npz
-patch_fno_w0_s43 r2_linear.py fno rel 16 0 1e-3 43 --data forcing_patch_v2.npz
-patch_fno_w0_s44 r2_linear.py fno rel 16 0 1e-3 44 --data forcing_patch_v2.npz
-patch_fno_w1e-3_s42 r2_linear.py fno rel 16 0.001 1e-3 42 --data forcing_patch_v2.npz
-patch_fno_w1e-3_s43 r2_linear.py fno rel 16 0.001 1e-3 43 --data forcing_patch_v2.npz
-patch_fno_w1e-3_s44 r2_linear.py fno rel 16 0.001 1e-3 44 --data forcing_patch_v2.npz
-patch_fno_w1e-2_s42 r2_linear.py fno rel 16 0.01 1e-3 42 --data forcing_patch_v2.npz
-patch_fno_w1e-2_s43 r2_linear.py fno rel 16 0.01 1e-3 43 --data forcing_patch_v2.npz
-patch_fno_w1e-2_s44 r2_linear.py fno rel 16 0.01 1e-3 44 --data forcing_patch_v2.npz
-patch_fno_w1e-1_s42 r2_linear.py fno rel 16 0.1 1e-3 42 --data forcing_patch_v2.npz
-patch_fno_w1e-1_s43 r2_linear.py fno rel 16 0.1 1e-3 43 --data forcing_patch_v2.npz
-patch_fno_w1e-1_s44 r2_linear.py fno rel 16 0.1 1e-3 44 --data forcing_patch_v2.npz
-n300_fno_w1e-3_s43 r2_linear.py fno rel 16 0.001 1e-3 43 --n_train 300
-n300_fno_w1e-3_s44 r2_linear.py fno rel 16 0.001 1e-3 44 --n_train 300
-n1000_fno_w1e-3_s42 r2_linear.py fno rel 16 0.001 1e-3 42 --n_train 1000
-n1000_fno_w1e-3_s43 r2_linear.py fno rel 16 0.001 1e-3 43 --n_train 1000
-n1000_fno_w1e-3_s44 r2_linear.py fno rel 16 0.001 1e-3 44 --n_train 1000
-tr_linear_plain_M16 r2_linear.py plain field 16 0 1e-3 42 --norm none
-tr_linear_plain_M64 r2_linear.py plain field 64 0 1e-3 42 --norm none
-tr_linear_fno r2_linear.py fno rel 16 0.001 1e-3 42
-tr_linear_fno_matched r2_linear.py fno rel 16 0.01 1e-3 42 --fno_width 9 --fno_modes 14
-tr_smooth_fno r2_hetero.py fno rel 16 30 1e-3 42 --data hetero_smooth.npz
-tr_smooth_spec_M16 r2_hetero.py spec field 16 0 1e-3 42 --data hetero_smooth.npz --norm none
-tr_smooth_spec_M32 r2_hetero.py spec field 32 0.01 1e-3 42 --data hetero_smooth.npz --norm none
-tr_smooth_spec_M64 r2_hetero.py spec field 64 0.01 1e-3 42 --data hetero_smooth.npz --norm none
-tr_smooth_spec_M100 r2_hetero.py spec field 100 0 1e-3 42 --data hetero_smooth.npz --norm none
-tr_smooth_cnn_M32 r2_hetero.py cnn field 32 0 1e-3 42 --data hetero_smooth.npz --norm none
-tr_smooth_anchored_M16 r2_hetero.py anchored field 16 0 1e-3 42 --data hetero_smooth.npz --norm none
-tr_rough_fno r2_hetero.py fno rel 16 1 1e-3 42 --data hetero_rough.npz
-tr_rough_spec_M64 r2_hetero.py spec field 64 0 1e-3 42 --data hetero_rough.npz --hidden 256 --norm none
-tr_rough_spec_M100 r2_hetero.py spec field 100 0 1e-3 42 --data hetero_rough.npz --hidden 256 --norm none
-tr_rough_cnn_M64 r2_hetero.py cnn field 64 0 1e-3 42 --data hetero_rough.npz --hidden 256 --norm none
-tr_nonlinear_fno r2_nonlinear.py fno rel 64 0 1e-3 111 --data nonlinear.npz
-tr_nonlinear_spec r2_nonlinear.py spec field 64 0 1e-3 111 --data nonlinear.npz --norm global
+patch_fno_w30_s42 r2_linear.py fno rel 16 30 1e-3 42 --data forcing_patch_v2.npz
+patch_fno_w30_s43 r2_linear.py fno rel 16 30 1e-3 43 --data forcing_patch_v2.npz
+patch_fno_w30_s44 r2_linear.py fno rel 16 30 1e-3 44 --data forcing_patch_v2.npz
+patch_fno_w100_s42 r2_linear.py fno rel 16 100 1e-3 42 --data forcing_patch_v2.npz
+patch_fno_w100_s43 r2_linear.py fno rel 16 100 1e-3 43 --data forcing_patch_v2.npz
+patch_fno_w100_s44 r2_linear.py fno rel 16 100 1e-3 44 --data forcing_patch_v2.npz
+patch_fno_w300_s42 r2_linear.py fno rel 16 300 1e-3 42 --data forcing_patch_v2.npz
+patch_fno_w300_s43 r2_linear.py fno rel 16 300 1e-3 43 --data forcing_patch_v2.npz
+patch_fno_w300_s44 r2_linear.py fno rel 16 300 1e-3 44 --data forcing_patch_v2.npz

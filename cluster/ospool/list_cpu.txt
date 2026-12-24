@@ -1,13 +1,1 @@
-nl_specFN_s333, nonlinear, nonlinear.npz
-tr_linear_plain_M16, timing_ckpt/linear, NONE
-tr_linear_plain_M64, timing_ckpt/linear, NONE
-tr_smooth_spec_M16, timing_ckpt/smooth, hetero_smooth.npz
-tr_smooth_spec_M32, timing_ckpt/smooth, hetero_smooth.npz
-tr_smooth_spec_M64, timing_ckpt/smooth, hetero_smooth.npz
-tr_smooth_spec_M100, timing_ckpt/smooth, hetero_smooth.npz
-tr_smooth_cnn_M32, timing_ckpt/smooth, hetero_smooth.npz
-tr_smooth_anchored_M16, timing_ckpt/smooth, hetero_smooth.npz
-tr_rough_spec_M64, timing_ckpt/rough, hetero_rough.npz
-tr_rough_spec_M100, timing_ckpt/rough, hetero_rough.npz
-tr_rough_cnn_M64, timing_ckpt/rough, hetero_rough.npz
-tr_nonlinear_spec, timing_ckpt/nonlinear, nonlinear.npz
+

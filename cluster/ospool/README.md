@@ -1,8 +1,9 @@
 # Finishing the R2 runs on the OSPool
 
-The RIT cluster account is closed (December 2026). Its trained checkpoints and
-logs are not recoverable from here; every result file was already mirrored to
-`results_revision/r2/`. What remains runs on the OSPool:
+The earlier runs were made on a cluster that was no longer available for the last
+ones. Its trained checkpoints and logs are not in this repository; every result file is in
+`results_revision/r2/`. The runs below were prepared for the OSPool with
+this kit and in the end made on Kaggle (`cluster/kaggle/`):
 
 | Jobs | What | Resource |
 |---|---|---|

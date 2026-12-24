@@ -40,5 +40,8 @@ versions (NumPy 2.0.2, SciPy 1.13.1, PyTorch 2.8.0) in `/kaggle/temp` with
 `results_revision/r2/<folder>/` and rerun `python r2_collect.py`.
 
 Limits as of December 2026: 12 h per session, GPU quota 30 h a week, CPU
-sessions 4 cores and 31 GB. Kaggle sessions are not exclusive machines, so
-timing is repeated over several sessions and reported with its spread.
+sessions 4 vCPUs (2 physical cores, AMD EPYC 7B12) and 31 GB. Kaggle sessions
+are not exclusive machines, so timing is repeated in interleaved passes and
+reported with its spread. Timing uses 2 threads, one per physical core
+(`--threads`, default 2): at 4 threads the dense solves of the reduced model at
+rank 256 and 512 take 54 and 88 ms instead of 8 and 26 ms.

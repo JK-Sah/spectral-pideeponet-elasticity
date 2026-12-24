@@ -10,7 +10,8 @@ OSPool (run from the code directory):
     results_revision/r2/<folder>/, with data paths rewritten to the bare file
     names the OSPool jobs receive;
   * one retraining per architecture that the timing tables report (the trained
-    checkpoints stayed on the RIT cluster), into results/timing_ckpt/<bench>/;
+    checkpoints stayed on the RIT cluster), into results/timing_ckpt/<bench>/,
+    unless its result is already in results_revision/r2/timing_ckpt/<bench>/;
   * the timing jobs, each benchmark replicated on REPS execution points.
 
 Writes, next to this script: jobs.txt (full command lines), list_cpu.txt and
@@ -35,7 +36,7 @@ SCRIPT = {"hetero": "r2_hetero.py", "nonlinear": "r2_nonlinear.py", "forcing": "
 FOLDER = {"r2_linear": "linear", "r2w2_linear": "linear", "r2w3_linear": "linear", "r2w5_linear": "linear",
           "r2_hetero": "hetero", "r2w2_hetero": "hetero", "r2w3_hetero": "hetero", "r2w7_hetero": "hetero",
           "r2_nonlinear": "nonlinear", "r2w2_nonlinear": "nonlinear", "r2w3_nonlinear": "nonlinear",
-          "r2w4_forcing": "forcing", "r2w4_nusweep": "nusweep", "r2w6_nusweep": "nusweep", "r2w4_ood": "ood",
+          "r2w4_forcing": "forcing", "r2w8_forcing": "forcing", "r2w9_forcing": "forcing", "r2w4_nusweep": "nusweep", "r2w6_nusweep": "nusweep", "r2w4_ood": "ood",
           "r2w4_nsize": "nsize", "r2w7_nsize": "nsize", "r2w5_r1mech": "r1mech"}
 GPU_MODELS = {"fno"}
 
@@ -75,6 +76,14 @@ def datafile(extra):
 
 def main():
     jobs, lists = [], {"cpu": [], "gpu": []}
+    ckpts = {b: {} for b in BENCH_DATA}
+    for bench, key, script, args, extra in RETRAIN:      # first: the timing jobs wait for these
+        tag = f"tr_{bench}_{key}"
+        ckpts[bench][f"{key}|s0"] = f"{tag}.pt"
+        if (RES / "timing_ckpt" / bench / f"{tag}.json").exists():
+            continue
+        jobs.append(f"{tag} {script} {args} {extra}".rstrip())
+        lists["gpu" if args.split()[0] in GPU_MODELS else "cpu"].append(f"{tag}, timing_ckpt/{bench}, {datafile(extra)}")
     for f in sorted((CODE / "cluster").glob("r2*_*_*.txt")):
         stem = f.stem.rsplit("_", 1)[0]
         if stem not in FOLDER:
@@ -89,12 +98,6 @@ def main():
             extra = localize(" ".join(tok[7:]))
             jobs.append(f"{tok[0]} {SCRIPT[folder]} {' '.join(tok[1:7])} {extra}".rstrip())
             lists["gpu" if tok[1] in GPU_MODELS else "cpu"].append(f"{tok[0]}, {folder}, {datafile(extra)}")
-    ckpts = {b: {} for b in BENCH_DATA}
-    for bench, key, script, args, extra in RETRAIN:
-        tag = f"tr_{bench}_{key}"
-        jobs.append(f"{tag} {script} {args} {extra}".rstrip())
-        lists["gpu" if args.split()[0] in GPU_MODELS else "cpu"].append(f"{tag}, timing_ckpt/{bench}, {datafile(extra)}")
-        ckpts[bench][f"{key}|s0"] = f"{tag}.pt"
     (HERE / "jobs.txt").write_text("\n".join(jobs) + "\n")
     for k, v in lists.items():
         (HERE / f"list_{k}.txt").write_text("\n".join(v) + "\n")

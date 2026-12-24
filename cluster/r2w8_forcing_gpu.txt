@@ -1,0 +1,6 @@
+patch_fno_w1_s42 fno rel 16 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_fno_w1_s43 fno rel 16 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_fno_w1_s44 fno rel 16 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_fno_w10_s42 fno rel 16 10 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_fno_w10_s43 fno rel 16 10 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
+patch_fno_w10_s44 fno rel 16 10 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz
