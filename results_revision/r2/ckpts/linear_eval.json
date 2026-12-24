@@ -1,0 +1,47 @@
+{
+ "plain_M16": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s44.pt"
+ ],
+ "data_only_M16": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s44.pt"
+ ],
+ "residual_M16_w1e-2": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w1e-2_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w1e-2_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w1e-2_s44.pt"
+ ],
+ "plain_M64": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s44.pt"
+ ],
+ "fno": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s44.pt"
+ ],
+ "fno_data_only": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w0_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w0_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w0_s44.pt"
+ ],
+ "fno_matched": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s44.pt"
+ ],
+ "ood_M24": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/ood/ckpt/ood_plain_fieldN_M24_w0_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/ood/ckpt/ood_plain_fieldN_M24_w0_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/ood/ckpt/ood_plain_fieldN_M24_w0_s44.pt"
+ ],
+ "ood_M24_w1e-2": [
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/ood/ckpt/ood_plain_fieldN_M24_w1e-2_s42.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/ood/ckpt/ood_plain_fieldN_M24_w1e-2_s43.pt",
+  "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/ood/ckpt/ood_plain_fieldN_M24_w1e-2_s44.pt"
+ ]
+}

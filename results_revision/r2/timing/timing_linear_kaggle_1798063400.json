@@ -1,0 +1,122 @@
+{
+ "protocol": {
+  "threads": 2,
+  "convention": "force field in, displacement field out",
+  "classical": "5 warm-up, median of 50",
+  "torch_single": "10 warm-up, median of 100",
+  "torch_batched": "batch 128, 3 warm-up, median of 10",
+  "flush_denormal": true
+ },
+ "software": {
+  "python": "3.9.25",
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "torch": "2.8.0+cpu",
+  "cpu": "x86_64",
+  "numpy_blas": "      \"found\": true,\n      \"version\": \"0.3.27\",\n      \"detection method\": \"pkgconfig\",\n      \"include directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/include\",\n      \"lib directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/lib\",\n      \"openblas configuration\": \"OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Zen MAX_THREADS=64\",\n      \"pc file directory\": \"/project/.openblas\"\n    },\n    \"lapack\": {\n      \"name\": \"scipy-openblas\",\n      \"found\": true,\n      \"version\": \"0.3.27\",\n      \"detection method\": \"pkgconfig\",\n      \"include directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/include\",\n      \"lib directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/lib\",\n      \"openblas configuration\": \"OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Zen MAX_THREADS=64\",\n      \"pc file directory\": \"/project/.openblas\"\n    }\n  },\n  \"Python Information\": {\n    \"path\": \"/tmp/build-env-qcve7dge/bin/python\",\n    \"version\": \"3.9\"\n  },\n  \"SIMD Extensions\": {\n    \"baseline\": [\n      \"SSE\",\n      \"SSE2\",\n      \"SSE3\"\n    ],\n    \"found\": [\n      \"SSSE3\",\n      \"SSE41\",\n      \"POPCNT\",\n      \"SSE42\",\n      \"AVX\",\n      \"F16C\",\n      \"FMA3\",\n      \"AVX2\"\n    ],\n    \"not found\": [\n      \"AVX512F\",\n      \"AVX512CD\",\n      \"AVX512_KNL\",\n      \"AVX512_KNM\",\n      \"AVX512_SKX\",\n      \"AVX512_CLX\",\n      \"AVX512_CNL\",\n      \"AVX512_ICL\"\n    ]\n  }\n}\n"
+ },
+ "fem": [
+  {
+   "res": 15,
+   "setup_ms": 9.142469999915193,
+   "solve_ms": 0.06497450010556349,
+   "amortized_ms": 0.11068685010513946,
+   "per_query_ms": 1.3848400000142647
+  },
+  {
+   "res": 29,
+   "setup_ms": 32.10524999985864,
+   "solve_ms": 0.2808949999462129,
+   "amortized_ms": 0.44142124994550613,
+   "per_query_ms": 6.628799999930379
+  },
+  {
+   "res": 57,
+   "setup_ms": 137.84192000002804,
+   "solve_ms": 1.680050000004485,
+   "amortized_ms": 2.369259600004625,
+   "per_query_ms": 44.73622500006513
+  },
+  {
+   "res": 113,
+   "setup_ms": 771.9050519999655,
+   "solve_ms": 15.80125999998927,
+   "amortized_ms": 19.660785259989098,
+   "per_query_ms": 369.9024060000511
+  }
+ ],
+ "rom": [
+  {
+   "rank": 8,
+   "rel_err": 0.43888459791616596,
+   "field_to_field_ms": 0.048300000003109744,
+   "reduced_solve_only_ms": 0.01474999999118154,
+   "storage_MB": 0.0889892578125
+  },
+  {
+   "rank": 16,
+   "rel_err": 0.29196973975297447,
+   "field_to_field_ms": 0.054500500027643284,
+   "reduced_solve_only_ms": 0.01973000007637893,
+   "storage_MB": 0.177978515625
+  },
+  {
+   "rank": 32,
+   "rel_err": 0.009908557111081358,
+   "field_to_field_ms": 0.0625955000259637,
+   "reduced_solve_only_ms": 0.030219999985092727,
+   "storage_MB": 0.35595703125
+  },
+  {
+   "rank": 64,
+   "rel_err": 0.009908557110457874,
+   "field_to_field_ms": 0.08050450003338483,
+   "reduced_solve_only_ms": 0.05099500003780122,
+   "storage_MB": 0.7119140625
+  },
+  {
+   "rank": 128,
+   "rel_err": 0.009908557107943335,
+   "field_to_field_ms": 0.11145500013753917,
+   "reduced_solve_only_ms": 0.07823999987977004,
+   "storage_MB": 1.423828125
+  }
+ ],
+ "closed_form": {
+  "numpy_single_ms": 0.030549500024790177,
+  "numpy_batched_ms_per_sample": 0.03156062109255231,
+  "numpy_check_rel_err_case0": 3.0094740887983035e-07,
+  "torch_single_ms": 0.12422499992226221,
+  "torch_batched_ms_per_sample": 0.007318945313805614
+ },
+ "learned": {
+  "plain_M16|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_plain_M16.pt",
+   "single_query_ms": 0.3010650000305759,
+   "batched_ms_per_sample": 0.012852261718876434,
+   "n_params": 123680,
+   "subnormal_fraction": 0.0
+  },
+  "plain_M64|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_plain_M64.pt",
+   "single_query_ms": 0.24236000001565117,
+   "batched_ms_per_sample": 0.015540273436975838,
+   "n_params": 160640,
+   "subnormal_fraction": 0.0
+  },
+  "fno|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_fno.pt",
+   "single_query_ms": 10.815074999868557,
+   "batched_ms_per_sample": 3.708188367187226,
+   "n_params": 1188514,
+   "subnormal_fraction": 0.0
+  },
+  "fno_matched|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_fno_matched.pt",
+   "single_query_ms": 2.798180000013417,
+   "batched_ms_per_sample": 1.24270125390602,
+   "n_params": 128951,
+   "subnormal_fraction": 0.0
+  }
+ }
+}

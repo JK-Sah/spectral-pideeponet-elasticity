@@ -1,0 +1,42 @@
+{
+ "script": "r2_linear.py",
+ "args": {
+  "model": "closed_form",
+  "loss": "field",
+  "norm": "feature",
+  "w_pde": 0.0,
+  "data": "/shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz",
+  "nu": 0.3,
+  "seed": 0,
+  "trunk": 16,
+  "hidden": 192,
+  "depth": 4,
+  "fno_width": 32,
+  "fno_modes": 12,
+  "fno_padding": 9,
+  "lr": 0.001,
+  "weight_decay": 1e-06,
+  "batch": 32,
+  "max_epochs": 6000,
+  "eval_every": 10,
+  "patience": 10,
+  "n_reductions": 6,
+  "n_train": null,
+  "ckpt": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/forcing/ckpt/patch_closed_form_M16.pt",
+  "device": "cpu",
+  "out": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/forcing/patch_closed_form_M16.json"
+ },
+ "data": "/shared/rc/whiskers/JK/cmame_pideeponet/data/forcing_patch_v2.npz",
+ "n_train": 3000,
+ "n_val": 400,
+ "n_test": 200,
+ "test": {
+  "disp_l2": 0.11237427592277527,
+  "strain_l2": 0.22620466351509094,
+  "stress_l2": 0.21370159089565277,
+  "energy_err": 0.09864377230405807,
+  "pde_mse": 0.036020103842020035,
+  "infer_ms": 0.7821325346594676
+ },
+ "val_error": 0.11520127207040787
+}

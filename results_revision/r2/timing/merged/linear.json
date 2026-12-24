@@ -1,0 +1,161 @@
+{
+ "protocol": {
+  "threads": 2,
+  "convention": "force field in, displacement field out",
+  "classical": "5 warm-up, median of 50",
+  "torch_single": "10 warm-up, median of 100",
+  "torch_batched": "batch 128, 3 warm-up, median of 10",
+  "flush_denormal": true
+ },
+ "software": {
+  "python": "3.9.25",
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "torch": "2.8.0+cpu",
+  "cpu": "x86_64",
+  "numpy_blas": "      \"found\": true,\n      \"version\": \"0.3.27\",\n      \"detection method\": \"pkgconfig\",\n      \"include directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/include\",\n      \"lib directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/lib\",\n      \"openblas configuration\": \"OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Zen MAX_THREADS=64\",\n      \"pc file directory\": \"/project/.openblas\"\n    },\n    \"lapack\": {\n      \"name\": \"scipy-openblas\",\n      \"found\": true,\n      \"version\": \"0.3.27\",\n      \"detection method\": \"pkgconfig\",\n      \"include directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/include\",\n      \"lib directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/lib\",\n      \"openblas configuration\": \"OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Zen MAX_THREADS=64\",\n      \"pc file directory\": \"/project/.openblas\"\n    }\n  },\n  \"Python Information\": {\n    \"path\": \"/tmp/build-env-qcve7dge/bin/python\",\n    \"version\": \"3.9\"\n  },\n  \"SIMD Extensions\": {\n    \"baseline\": [\n      \"SSE\",\n      \"SSE2\",\n      \"SSE3\"\n    ],\n    \"found\": [\n      \"SSSE3\",\n      \"SSE41\",\n      \"POPCNT\",\n      \"SSE42\",\n      \"AVX\",\n      \"F16C\",\n      \"FMA3\",\n      \"AVX2\"\n    ],\n    \"not found\": [\n      \"AVX512F\",\n      \"AVX512CD\",\n      \"AVX512_KNL\",\n      \"AVX512_KNM\",\n      \"AVX512_SKX\",\n      \"AVX512_CLX\",\n      \"AVX512_CNL\",\n      \"AVX512_ICL\"\n    ]\n  }\n}\n"
+ },
+ "fem": [
+  {
+   "res": 15,
+   "setup_ms": 8.891338000012183,
+   "solve_ms": 0.06602000001976194,
+   "amortized_ms": 0.11047669001982285,
+   "per_query_ms": 1.3970650000487694
+  },
+  {
+   "res": 29,
+   "setup_ms": 30.02028399998835,
+   "solve_ms": 0.2819000000613414,
+   "amortized_ms": 0.43237424006520087,
+   "per_query_ms": 6.602354000051491
+  },
+  {
+   "res": 57,
+   "setup_ms": 136.44813300004444,
+   "solve_ms": 1.680050000004485,
+   "amortized_ms": 2.369259600004625,
+   "per_query_ms": 42.86692900001299
+  },
+  {
+   "res": 113,
+   "setup_ms": 771.9050519999655,
+   "solve_ms": 15.490055000043412,
+   "amortized_ms": 19.13635550004301,
+   "per_query_ms": 357.3320149999972
+  }
+ ],
+ "rom": [
+  {
+   "rank": 8,
+   "rel_err": 0.43888459791616596,
+   "field_to_field_ms": 0.045214999772724696,
+   "reduced_solve_only_ms": 0.01474999999118154,
+   "storage_MB": 0.0889892578125
+  },
+  {
+   "rank": 16,
+   "rel_err": 0.29196973975297447,
+   "field_to_field_ms": 0.050085000111721456,
+   "reduced_solve_only_ms": 0.01973000007637893,
+   "storage_MB": 0.177978515625
+  },
+  {
+   "rank": 32,
+   "rel_err": 0.009908557111081358,
+   "field_to_field_ms": 0.06233500005237147,
+   "reduced_solve_only_ms": 0.033459999940532725,
+   "storage_MB": 0.35595703125
+  },
+  {
+   "rank": 64,
+   "rel_err": 0.009908557110457874,
+   "field_to_field_ms": 0.08050450003338483,
+   "reduced_solve_only_ms": 0.05099500003780122,
+   "storage_MB": 0.7119140625
+  },
+  {
+   "rank": 128,
+   "rel_err": 0.009908557107943335,
+   "field_to_field_ms": 0.11145500013753917,
+   "reduced_solve_only_ms": 0.07823999987977004,
+   "storage_MB": 1.423828125
+  }
+ ],
+ "closed_form": {
+  "numpy_single_ms": 0.030549500024790177,
+  "numpy_batched_ms_per_sample": 0.03156062109255231,
+  "numpy_check_rel_err_case0": 3.0094740887983035e-07,
+  "torch_single_ms": 0.12422499992226221,
+  "torch_batched_ms_per_sample": 0.007494023438248121
+ },
+ "learned": {
+  "plain_M16|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_plain_M16.pt",
+   "single_query_ms": 0.23536000003332447,
+   "batched_ms_per_sample": 0.012257499999890342,
+   "n_params": 123680,
+   "subnormal_fraction": 0.0
+  },
+  "plain_M64|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_plain_M64.pt",
+   "single_query_ms": 0.2766244997474132,
+   "batched_ms_per_sample": 0.015540273436975838,
+   "n_params": 160640,
+   "subnormal_fraction": 0.0
+  },
+  "fno|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_fno.pt",
+   "single_query_ms": 10.815074999868557,
+   "batched_ms_per_sample": 3.733291632812552,
+   "n_params": 1188514,
+   "subnormal_fraction": 0.0
+  },
+  "fno_matched|s0": {
+   "checkpoint": "/kaggle/working/results/timing_ckpt/linear/ckpt/tr_linear_fno_matched.pt",
+   "single_query_ms": 2.5732200000447847,
+   "batched_ms_per_sample": 1.2109638007817836,
+   "n_params": 128951,
+   "subnormal_fraction": 0.0
+  }
+ },
+ "passes": {
+  "files": [
+   "timing_linear_kaggle_1798062601.json",
+   "timing_linear_kaggle_1798063400.json",
+   "timing_linear_kaggle_1798064191.json"
+  ],
+  "reported": "median over the passes",
+  "max_deviation_from_median": {
+   "linear/fem[0]/solve_ms": 0.015836108965245232,
+   "linear/fem[0]/amortized_ms": 0.03327846730113748,
+   "linear/fem[0]/per_query_ms": 0.008750487653815697,
+   "linear/fem[1]/solve_ms": 0.003565094412592451,
+   "linear/fem[1]/amortized_ms": 0.02092402609124222,
+   "linear/fem[1]/per_query_ms": 0.04198260195793868,
+   "linear/fem[2]/solve_ms": 0.2132436534529063,
+   "linear/fem[2]/amortized_ms": 0.1434400497868944,
+   "linear/fem[2]/per_query_ms": 0.04360694931170794,
+   "linear/fem[3]/solve_ms": 0.11597670247435332,
+   "linear/fem[3]/amortized_ms": 0.027404892219153654,
+   "linear/fem[3]/per_query_ms": 0.03517846280875214,
+   "linear/rom[0]/field_to_field_ms": 0.08005086170374154,
+   "linear/rom[1]/field_to_field_ms": 0.08816012590740652,
+   "linear/rom[2]/field_to_field_ms": 0.023662468519155322,
+   "linear/rom[3]/field_to_field_ms": 0.7327602795749624,
+   "linear/rom[4]/field_to_field_ms": 0.07083576382660961,
+   "linear/closed_form/numpy_single_ms": 0.31982519821168687,
+   "linear/closed_form/numpy_batched_ms_per_sample": 0.006676140064802549,
+   "linear/closed_form/torch_single_ms": 0.0263232046284696,
+   "linear/closed_form/torch_batched_ms_per_sample": 0.05892195335284667,
+   "linear/learned/plain_M16|s0/single_query_ms": 0.27916808288557227,
+   "linear/learned/plain_M16|s0/batched_ms_per_sample": 0.048522269548554986,
+   "linear/learned/plain_M64|s0/single_query_ms": 0.5797046189466923,
+   "linear/learned/plain_M64|s0/batched_ms_per_sample": 0.4426125667102738,
+   "linear/learned/fno|s0/single_query_ms": 0.027648536874329888,
+   "linear/learned/fno|s0/batched_ms_per_sample": 0.011547552951157725,
+   "linear/learned/fno_matched|s0/single_query_ms": 0.08742353936496583,
+   "linear/learned/fno_matched|s0/batched_ms_per_sample": 0.026208424317677448
+  }
+ }
+}
