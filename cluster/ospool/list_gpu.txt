@@ -1,0 +1,9 @@
+patch_fno_w30_s42, forcing, forcing_patch_v2.npz
+patch_fno_w30_s43, forcing, forcing_patch_v2.npz
+patch_fno_w30_s44, forcing, forcing_patch_v2.npz
+patch_fno_w100_s42, forcing, forcing_patch_v2.npz
+patch_fno_w100_s43, forcing, forcing_patch_v2.npz
+patch_fno_w100_s44, forcing, forcing_patch_v2.npz
+patch_fno_w300_s42, forcing, forcing_patch_v2.npz
+patch_fno_w300_s43, forcing, forcing_patch_v2.npz
+patch_fno_w300_s44, forcing, forcing_patch_v2.npz

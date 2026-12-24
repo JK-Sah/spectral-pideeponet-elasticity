@@ -1,0 +1,12 @@
+r1mech_raw_M16_w0_wd1e-6_s42 plain raw 16 0 1e-3 42 --norm none --weight_decay 1e-06
+r1mech_raw_M16_w0_wd1e-6_s43 plain raw 16 0 1e-3 43 --norm none --weight_decay 1e-06
+r1mech_raw_M16_w0_wd1e-6_s44 plain raw 16 0 1e-3 44 --norm none --weight_decay 1e-06
+r1mech_raw_M16_w0_wd0_s42 plain raw 16 0 1e-3 42 --norm none --weight_decay 0
+r1mech_raw_M16_w0_wd0_s43 plain raw 16 0 1e-3 43 --norm none --weight_decay 0
+r1mech_raw_M16_w0_wd0_s44 plain raw 16 0 1e-3 44 --norm none --weight_decay 0
+r1mech_raw_M16_w3e-2_wd1e-6_s42 plain raw 16 0.03 1e-3 42 --norm none --weight_decay 1e-06
+r1mech_raw_M16_w3e-2_wd1e-6_s43 plain raw 16 0.03 1e-3 43 --norm none --weight_decay 1e-06
+r1mech_raw_M16_w3e-2_wd1e-6_s44 plain raw 16 0.03 1e-3 44 --norm none --weight_decay 1e-06
+r1mech_raw_M16_w3e-2_wd0_s42 plain raw 16 0.03 1e-3 42 --norm none --weight_decay 0
+r1mech_raw_M16_w3e-2_wd0_s43 plain raw 16 0.03 1e-3 43 --norm none --weight_decay 0
+r1mech_raw_M16_w3e-2_wd0_s44 plain raw 16 0.03 1e-3 44 --norm none --weight_decay 0

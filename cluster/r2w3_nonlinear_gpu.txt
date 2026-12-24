@@ -1,0 +1,6 @@
+nl_specFG_s111 spec field 64 0 1e-3 111 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz --norm global
+nl_specFG_s222 spec field 64 0 1e-3 222 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz --norm global
+nl_specFG_s333 spec field 64 0 1e-3 333 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz --norm global
+nl_specFN_s111 spec field 64 0 1e-3 111 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz --norm none
+nl_specFN_s222 spec field 64 0 1e-3 222 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz --norm none
+nl_specFN_s333 spec field 64 0 1e-3 333 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz --norm none

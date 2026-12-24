@@ -1,0 +1,6 @@
+nl_spec_s111 spec coef_std 64 0 1e-3 111 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz
+nl_spec_s222 spec coef_std 64 0 1e-3 222 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz
+nl_spec_s333 spec coef_std 64 0 1e-3 333 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz
+nl_fno_s111 fno rel 64 0 1e-3 111 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz
+nl_fno_s222 fno rel 64 0 1e-3 222 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz
+nl_fno_s333 fno rel 64 0 1e-3 333 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_nonlinear/nonlinear.npz

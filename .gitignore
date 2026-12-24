@@ -9,3 +9,6 @@ results_elasticity_publication/
 *.pt
 # field snapshot behind Figs 3-4 (37 KB); kept so every figure regenerates from the repo
 !results_revision/r1/w/linear_sel/canonical_extras.snapshot.npz
+!results_revision/r2/timing/linear_extras_v2.snapshot.npz
+# bundle built by cluster/ospool/make_lists.py
+cluster/ospool/code.tar.gz

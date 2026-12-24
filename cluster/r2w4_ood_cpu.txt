@@ -1,0 +1,12 @@
+ood_plain_field_M24_w0_s42 plain field 24 0 1e-3 42 --norm feature
+ood_plain_field_M24_w0_s43 plain field 24 0 1e-3 43 --norm feature
+ood_plain_field_M24_w0_s44 plain field 24 0 1e-3 44 --norm feature
+ood_plain_field_M24_w1e-2_s42 plain field 24 0.01 1e-3 42 --norm feature
+ood_plain_field_M24_w1e-2_s43 plain field 24 0.01 1e-3 43 --norm feature
+ood_plain_field_M24_w1e-2_s44 plain field 24 0.01 1e-3 44 --norm feature
+ood_plain_fieldN_M24_w0_s42 plain field 24 0 1e-3 42 --norm none
+ood_plain_fieldN_M24_w0_s43 plain field 24 0 1e-3 43 --norm none
+ood_plain_fieldN_M24_w0_s44 plain field 24 0 1e-3 44 --norm none
+ood_plain_fieldN_M24_w1e-2_s42 plain field 24 0.01 1e-3 42 --norm none
+ood_plain_fieldN_M24_w1e-2_s43 plain field 24 0.01 1e-3 43 --norm none
+ood_plain_fieldN_M24_w1e-2_s44 plain field 24 0.01 1e-3 44 --norm none

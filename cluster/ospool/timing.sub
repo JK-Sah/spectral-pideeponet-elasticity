@@ -1,0 +1,23 @@
+# Per-query timing, every benchmark replicated on several execution points: the
+# OSPool offers no exclusive nodes, so each replicate times all methods of its
+# benchmark in one job and the replicates show the machine-to-machine spread.
+# Needs the retrained checkpoints in results/timing_ckpt/<bench>/ckpt/ first.
+universe                = container
+container_image         = osdf:///ospool/apXX/data/USERNAME/r2_env_v1.sif
+executable              = run_aux.sh
+arguments               = timing $(bench) $(rep)
+transfer_input_files    = code.tar.gz, data/$(datafile), ckpts_$(bench).json, results/timing_ckpt/$(bench)/ckpt/
+transfer_output_files   = timing_$(bench)_rep$(rep).json
+transfer_output_remaps  = "timing_$(bench)_rep$(rep).json = results/timing/timing_$(bench)_rep$(rep).json"
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+log                     = logs/timing_$(bench)_$(rep).log
+output                  = logs/timing_$(bench)_$(rep).out
+error                   = logs/timing_$(bench)_$(rep).err
+request_cpus            = 4
+request_memory          = 16GB
+request_disk            = 10GB
+requirements            = (Microarch >= "x86_64-v3")
+environment             = "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4"
++JobDurationCategory    = "Medium"
+queue bench, rep, datafile from timing_list.txt

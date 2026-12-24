@@ -59,9 +59,9 @@ python revision_final_additions.py --lsfem_stress_table
 
 ## Nonlinear benchmark (finite-strain hyperelasticity)
 
-The complement to the linear study: on a genuinely nonlinear operator the
-learned surrogates move onto the accuracy--cost frontier and dominate even a
-hyper-reduced reduced-order model.
+The complement to the linear study. At errors of 2-3 % the learned operators
+are far cheaper per query than any reduced-order model; below that error only
+the reduced-order model is available.
 
 | Script | Purpose |
 |---|---|
@@ -73,9 +73,11 @@ hyper-reduced reduced-order model.
 | `nonlinear_rom.py` | Standalone reduced-order-model utilities for the nonlinear case |
 | `make_figures.py` | Figures 14 (smooth/rough crossover) and 15 (nonlinear Pareto) |
 
-## Revision (R1) scripts
+## First revision (R1) scripts
 
-The revised paper's numbers come from the scripts below. Each learned model is
+The first revision's numbers came from the scripts below. The learned models and
+timings have since been redone (next section); the data generators and the
+finite-element errors are still in use. Each learned model is
 selected on a validation split and the test set is evaluated once; the
 residual weight is chosen on validation for every model. Older scripts that
 selected on the test set or timed batched throughput as latency
@@ -98,9 +100,42 @@ saying what replaces it.
 | `nonlinear_gen.py`, `nonlinear_fem_fast.py` | Finite-strain data generation and the vectorized Newton solver |
 | `nonlinear_train_v2.py` | Finite-strain operator training with a train/validation/test split |
 | `nonlinear_classical_full.py`, `pod_deim_v2.py` | POD-Galerkin and POD-DEIM on all 397 test cases, DEIM size chosen on validation |
-| `timing_linear_v3.py`, `timing_classical_all.py`, `timing_hetero_all.py`, `timing_nonlinear_v3.py` | Every timing in the paper: trained checkpoints, single-query and batched, exclusive four-thread allocation |
+| `timing_linear_v3.py`, `timing_classical_all.py`, `timing_hetero_all.py`, `timing_nonlinear_v3.py` | Every timing in the first revision: trained checkpoints, single-query and batched, exclusive four-thread allocation |
 | `collect_r1.py`, `build_linear_sel_summaries.py` | Collect result files and print the quantities quoted in the paper |
 | `make_r1_figures.py`, `make_metric_figures.py`, `make_figures.py`, `fig15_nonlinear.py`, `make_timing_tables.py` | Figures and table bodies, generated from the result files in `results_revision/` |
+
+## Second revision (R2) scripts
+
+Every learned result in the current paper comes from these scripts and from the
+result files in `results_revision/r2/`. Inputs, outputs and losses are
+normalized, training runs until the validation error stops decreasing, the
+initial state is a selection candidate, and all hyperparameters are chosen on
+validation.
+
+| Script | Purpose |
+|---|---|
+| `r2_common.py` | Models, normalization, losses, plateau schedule and evaluation shared by all R2 runs |
+| `r2_linear.py` | Manufactured benchmark, and the training-size, Poisson-ratio, out-of-distribution and non-sine forcing runs: spectral branch (plain, anchored) and FNO |
+| `r2_hetero.py` | Smooth and rough modulus fields: spectral branch with cosine or convolutional material encoding, plain and anchored, and FNO |
+| `r2_nonlinear.py` | Learned operators at finite strain, with per-case test errors |
+| `r2_nonlinear_classical.py` | Load increments, POD rank sweep and POD-DEIM at finite strain |
+| `r2_darcy.py` | Check of the FNO on the Darcy-flow benchmark of Li et al. (2021) |
+| `r2_repr_floor.py` | Projection error of the sine trunk on the modulus-field benchmarks |
+| `r2_collect.py` | Selects on validation and writes `results_revision/r2/summary.json`, including the paired finite-strain comparison |
+| `r2_select_ckpts.py`, `r2_eval_linear.py` | Checkpoint lists; noise, out-of-distribution and field evaluations |
+| `r2_timing_linear.py`, `r2_timing_hetero.py`, `r2_timing_nonlinear.py` | Per-query cost of every method, from input field to output field |
+| `r2_timing_tables.py` | Merges the three timing passes and prints the table rows |
+| `r2_figures.py` | All figures of the current paper |
+
+`cluster/r2*.txt` and `cluster/ospool/jobs.txt` list the training runs;
+`cluster/kaggle/` holds the notebook runner used for the last of them and for
+all timings.
+
+```bash
+python r2_collect.py          # summary.json from the run files
+python r2_timing_tables.py    # merged timings and table rows
+python r2_figures.py          # figures
+```
 
 Run the figure and table scripts from the repository root. They read only the
 files in `results_revision/` and write the figures to

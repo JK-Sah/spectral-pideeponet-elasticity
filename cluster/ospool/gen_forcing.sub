@@ -1,0 +1,20 @@
+# Regenerate the two non-sine forcing families (gen_forcing_v2.py, fixed seeds).
+# The classical-results file it writes must match results_revision/r1/aux/forcing_<kind>_classical.json.
+universe                = container
+container_image         = osdf:///ospool/apXX/data/USERNAME/r2_env_v1.sif
+executable              = run_aux.sh
+arguments               = gen $(kind)
+transfer_input_files    = code.tar.gz
+transfer_output_files   = forcing_$(kind)_v2.npz, forcing_$(kind)_classical.json
+transfer_output_remaps  = "forcing_$(kind)_v2.npz = data/forcing_$(kind)_v2.npz; forcing_$(kind)_classical.json = results/gen/forcing_$(kind)_classical.json"
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+log                     = logs/gen_$(kind).log
+output                  = logs/gen_$(kind).out
+error                   = logs/gen_$(kind).err
+request_cpus            = 4
+request_memory          = 24GB
+request_disk            = 10GB
+environment             = "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4"
++JobDurationCategory    = "Medium"
+queue kind in (bumps, patch)

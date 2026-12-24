@@ -1,0 +1,14 @@
+{
+ "plain_M16|s0": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s42.pt",
+ "plain_M16|s1": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s43.pt",
+ "plain_M16|s2": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s44.pt",
+ "plain_M64|s0": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s42.pt",
+ "plain_M64|s1": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s43.pt",
+ "plain_M64|s2": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s44.pt",
+ "fno|s0": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s42.pt",
+ "fno|s1": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s43.pt",
+ "fno|s2": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s44.pt",
+ "fno_matched|s0": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s42.pt",
+ "fno_matched|s1": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s43.pt",
+ "fno_matched|s2": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s44.pt"
+}

@@ -1,0 +1,8 @@
+{
+ "fno|s0": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nonlinear/ckpt/nl_fno_s111.pt",
+ "fno|s1": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nonlinear/ckpt/nl_fno_s222.pt",
+ "fno|s2": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nonlinear/ckpt/nl_fno_s333.pt",
+ "spec|s0": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nonlinear/ckpt/nl_specFG_s111.pt",
+ "spec|s1": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nonlinear/ckpt/nl_specFG_s222.pt",
+ "spec|s2": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nonlinear/ckpt/nl_specFG_s333.pt"
+}

@@ -1,0 +1,6 @@
+{
+ "plain_M16|s0": "tr_linear_plain_M16.pt",
+ "plain_M64|s0": "tr_linear_plain_M64.pt",
+ "fno|s0": "tr_linear_fno.pt",
+ "fno_matched|s0": "tr_linear_fno_matched.pt"
+}

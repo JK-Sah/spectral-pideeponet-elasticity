@@ -1,0 +1,52 @@
+{
+ "script": "r2_linear.py",
+ "args": {
+  "model": "closed_form",
+  "loss": "field",
+  "norm": "feature",
+  "w_pde": 0.0,
+  "data": "",
+  "nu": 0.45,
+  "seed": 0,
+  "trunk": 16,
+  "hidden": 192,
+  "depth": 4,
+  "fno_width": 32,
+  "fno_modes": 12,
+  "fno_padding": 9,
+  "lr": 0.001,
+  "weight_decay": 1e-06,
+  "batch": 32,
+  "max_epochs": 6000,
+  "eval_every": 10,
+  "patience": 10,
+  "n_reductions": 6,
+  "n_train": null,
+  "ckpt": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nusweep/ckpt/nu0.45_closed_form_M16.pt",
+  "device": "cpu",
+  "out": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/nusweep/nu0.45_closed_form_M16.json"
+ },
+ "data": {
+  "n_train": 3000,
+  "n_val": 400,
+  "n_test": 200,
+  "true_modes": 16,
+  "coeff_scale": 0.04,
+  "seed_train": 42,
+  "seed_val": 7,
+  "seed_test": 999,
+  "nu": 0.45
+ },
+ "n_train": 3000,
+ "n_val": 400,
+ "n_test": 200,
+ "test": {
+  "disp_l2": 5.910357572247449e-07,
+  "strain_l2": 8.834425671011559e-07,
+  "stress_l2": 7.75460364366154e-07,
+  "energy_err": 2.578304645339813e-07,
+  "pde_mse": 0.0018636882305145264,
+  "infer_ms": 0.5331590143032372
+ },
+ "val_error": 5.874663315807993e-07
+}

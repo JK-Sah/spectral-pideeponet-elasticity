@@ -1,0 +1,178 @@
+{
+ "protocol": {
+  "threads": 4,
+  "convention": "force field in, displacement field out",
+  "classical": "5 warm-up, median of 50",
+  "torch_single": "10 warm-up, median of 100",
+  "torch_batched": "batch 128, 3 warm-up, median of 10",
+  "flush_denormal": true
+ },
+ "software": {
+  "python": "3.9.25",
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "torch": "2.8.0+cu128",
+  "cpu": "x86_64",
+  "numpy_blas": "      \"found\": true,\n      \"version\": \"0.3.27\",\n      \"detection method\": \"pkgconfig\",\n      \"include directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/include\",\n      \"lib directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/lib\",\n      \"openblas configuration\": \"OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Zen MAX_THREADS=64\",\n      \"pc file directory\": \"/project/.openblas\"\n    },\n    \"lapack\": {\n      \"name\": \"scipy-openblas\",\n      \"found\": true,\n      \"version\": \"0.3.27\",\n      \"detection method\": \"pkgconfig\",\n      \"include directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/include\",\n      \"lib directory\": \"/opt/_internal/cpython-3.9.18/lib/python3.9/site-packages/scipy_openblas64/lib\",\n      \"openblas configuration\": \"OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Zen MAX_THREADS=64\",\n      \"pc file directory\": \"/project/.openblas\"\n    }\n  },\n  \"Python Information\": {\n    \"path\": \"/tmp/build-env-qcve7dge/bin/python\",\n    \"version\": \"3.9\"\n  },\n  \"SIMD Extensions\": {\n    \"baseline\": [\n      \"SSE\",\n      \"SSE2\",\n      \"SSE3\"\n    ],\n    \"found\": [\n      \"SSSE3\",\n      \"SSE41\",\n      \"POPCNT\",\n      \"SSE42\",\n      \"AVX\",\n      \"F16C\",\n      \"FMA3\",\n      \"AVX2\",\n      \"AVX512F\",\n      \"AVX512CD\",\n      \"AVX512_SKX\"\n    ],\n    \"not found\": [\n      \"AVX512_KNL\",\n      \"AVX512_KNM\",\n      \"AVX512_CLX\",\n      \"AVX512_CNL\",\n      \"AVX512_ICL\"\n    ]\n  }\n}\n"
+ },
+ "fem": [
+  {
+   "res": 15,
+   "setup_ms": 13.012792000040463,
+   "solve_ms": 0.08554249995995633,
+   "amortized_ms": 0.15060645996015865,
+   "per_query_ms": 1.9094729999551419
+  },
+  {
+   "res": 29,
+   "setup_ms": 39.90690300008737,
+   "solve_ms": 0.41787450004449056,
+   "amortized_ms": 0.6174090150449274,
+   "per_query_ms": 7.9060659999754535
+  },
+  {
+   "res": 57,
+   "setup_ms": 183.91911300000174,
+   "solve_ms": 1.9835324999917248,
+   "amortized_ms": 2.9031280649917335,
+   "per_query_ms": 53.77690550005809
+  },
+  {
+   "res": 113,
+   "setup_ms": 873.7115300000369,
+   "solve_ms": 12.078007000013713,
+   "amortized_ms": 16.446564650013897,
+   "per_query_ms": 393.8664975000279
+  }
+ ],
+ "rom": [
+  {
+   "rank": 8,
+   "rel_err": 0.43888459566713933,
+   "field_to_field_ms": 0.046201500026654685,
+   "reduced_solve_only_ms": 0.016518000052201387,
+   "storage_MB": 0.0889892578125
+  },
+  {
+   "rank": 16,
+   "rel_err": 0.29196973830576295,
+   "field_to_field_ms": 0.05007449999538949,
+   "reduced_solve_only_ms": 0.019882000060533755,
+   "storage_MB": 0.177978515625
+  },
+  {
+   "rank": 32,
+   "rel_err": 0.009908557061962033,
+   "field_to_field_ms": 0.07658499998797197,
+   "reduced_solve_only_ms": 0.03564200000027995,
+   "storage_MB": 0.35595703125
+  },
+  {
+   "rank": 64,
+   "rel_err": 0.009908557061338547,
+   "field_to_field_ms": 0.1244609999844215,
+   "reduced_solve_only_ms": 0.07758550003700293,
+   "storage_MB": 0.7119140625
+  },
+  {
+   "rank": 128,
+   "rel_err": 0.009908557058824007,
+   "field_to_field_ms": 0.19437849999803802,
+   "reduced_solve_only_ms": 0.1501704999782305,
+   "storage_MB": 1.423828125
+  }
+ ],
+ "closed_form": {
+  "numpy_single_ms": 0.029432999951950478,
+  "numpy_batched_ms_per_sample": 0.03783627734410544,
+  "numpy_check_rel_err_case0": 2.9089563816379637e-07,
+  "torch_single_ms": 0.2016435000200545,
+  "torch_batched_ms_per_sample": 0.00305455468740945
+ },
+ "learned": {
+  "plain_M16|s0": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s42.pt",
+   "single_query_ms": 0.3537460000302417,
+   "batched_ms_per_sample": 0.00687908203111931,
+   "n_params": 123680,
+   "subnormal_fraction": 0.0
+  },
+  "plain_M16|s1": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s43.pt",
+   "single_query_ms": 0.3675785000041287,
+   "batched_ms_per_sample": 0.007929351562463438,
+   "n_params": 123680,
+   "subnormal_fraction": 0.0
+  },
+  "plain_M16|s2": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M16_w0_s44.pt",
+   "single_query_ms": 0.3607705000376882,
+   "batched_ms_per_sample": 0.007992269531076346,
+   "n_params": 123680,
+   "subnormal_fraction": 0.0
+  },
+  "plain_M64|s0": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s42.pt",
+   "single_query_ms": 0.38109000001895765,
+   "batched_ms_per_sample": 0.009718738280817263,
+   "n_params": 160640,
+   "subnormal_fraction": 0.0
+  },
+  "plain_M64|s1": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s43.pt",
+   "single_query_ms": 0.3762004999430246,
+   "batched_ms_per_sample": 0.00994876171889203,
+   "n_params": 160640,
+   "subnormal_fraction": 0.0
+  },
+  "plain_M64|s2": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/plain_fieldN_M64_w0_s44.pt",
+   "single_query_ms": 0.384666999991623,
+   "batched_ms_per_sample": 0.009885898437644869,
+   "n_params": 160640,
+   "subnormal_fraction": 0.0
+  },
+  "fno|s0": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s42.pt",
+   "single_query_ms": 13.783113499982846,
+   "batched_ms_per_sample": 1.460792078124662,
+   "n_params": 1188514,
+   "subnormal_fraction": 0.0
+  },
+  "fno|s1": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s43.pt",
+   "single_query_ms": 13.802664999957415,
+   "batched_ms_per_sample": 1.4907502929686345,
+   "n_params": 1188514,
+   "subnormal_fraction": 0.0
+  },
+  "fno|s2": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd32_w1e-3_s44.pt",
+   "single_query_ms": 13.705030999972223,
+   "batched_ms_per_sample": 1.6181283632810128,
+   "n_params": 1188514,
+   "subnormal_fraction": 0.0
+  },
+  "fno_matched|s0": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s42.pt",
+   "single_query_ms": 3.4102269999607415,
+   "batched_ms_per_sample": 0.6002568242187145,
+   "n_params": 128951,
+   "subnormal_fraction": 0.0
+  },
+  "fno_matched|s1": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s43.pt",
+   "single_query_ms": 3.3998685000256046,
+   "batched_ms_per_sample": 0.599915355468994,
+   "n_params": 128951,
+   "subnormal_fraction": 0.0
+  },
+  "fno_matched|s2": {
+   "checkpoint": "/shared/rc/whiskers/JK/cmame_pideeponet/runs/r2/linear/ckpt/fno_wd9_md14_w1e-2_s44.pt",
+   "single_query_ms": 3.4038554999824555,
+   "batched_ms_per_sample": 0.6025448867186256,
+   "n_params": 128951,
+   "subnormal_fraction": 0.0
+  }
+ }
+}
