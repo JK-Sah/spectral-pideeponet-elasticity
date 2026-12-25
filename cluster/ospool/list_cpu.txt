@@ -1,1 +1,8 @@
-
+n1000_plain_field_M16_w1e-2_s42, nsize, NONE
+n1000_plain_field_M16_w1e-2_s44, nsize, NONE
+n300_plain_field_M16_w0_s42, nsize, NONE
+n300_plain_field_M16_w0_s43, nsize, NONE
+n300_plain_field_M16_w0_s44, nsize, NONE
+n300_plain_field_M16_w1e-2_s42, nsize, NONE
+n300_plain_field_M16_w1e-2_s43, nsize, NONE
+n300_plain_field_M16_w1e-2_s44, nsize, NONE

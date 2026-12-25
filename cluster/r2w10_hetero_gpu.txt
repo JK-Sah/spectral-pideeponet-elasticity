@@ -1,0 +1,12 @@
+smooth_fnoW64m12_w30_s42 fno rel 16 30 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --fno_width 64 --fno_modes 12
+smooth_fnoW64m16_w30_s42 fno rel 16 30 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --fno_width 64 --fno_modes 16
+rough_fnoW64m12_w1_s42 fno rel 16 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --fno_width 64 --fno_modes 12
+rough_fnoW64m16_w1_s42 fno rel 16 1 1e-3 42 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --fno_width 64 --fno_modes 16
+smooth_fnoW64m12_w30_s43 fno rel 16 30 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --fno_width 64 --fno_modes 12
+smooth_fnoW64m16_w30_s43 fno rel 16 30 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --fno_width 64 --fno_modes 16
+rough_fnoW64m12_w1_s43 fno rel 16 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --fno_width 64 --fno_modes 12
+rough_fnoW64m16_w1_s43 fno rel 16 1 1e-3 43 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --fno_width 64 --fno_modes 16
+smooth_fnoW64m12_w30_s44 fno rel 16 30 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --fno_width 64 --fno_modes 12
+smooth_fnoW64m16_w30_s44 fno rel 16 30 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data/hetero_field.npz --fno_width 64 --fno_modes 16
+rough_fnoW64m12_w1_s44 fno rel 16 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --fno_width 64 --fno_modes 12
+rough_fnoW64m16_w1_s44 fno rel 16 1 1e-3 44 --data /shared/rc/whiskers/JK/cmame_pideeponet/data_rough/hetero_field.npz --fno_width 64 --fno_modes 16

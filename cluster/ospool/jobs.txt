@@ -1,9 +1,20 @@
-patch_fno_w30_s42 r2_linear.py fno rel 16 30 1e-3 42 --data forcing_patch_v2.npz
-patch_fno_w30_s43 r2_linear.py fno rel 16 30 1e-3 43 --data forcing_patch_v2.npz
-patch_fno_w30_s44 r2_linear.py fno rel 16 30 1e-3 44 --data forcing_patch_v2.npz
-patch_fno_w100_s42 r2_linear.py fno rel 16 100 1e-3 42 --data forcing_patch_v2.npz
-patch_fno_w100_s43 r2_linear.py fno rel 16 100 1e-3 43 --data forcing_patch_v2.npz
-patch_fno_w100_s44 r2_linear.py fno rel 16 100 1e-3 44 --data forcing_patch_v2.npz
-patch_fno_w300_s42 r2_linear.py fno rel 16 300 1e-3 42 --data forcing_patch_v2.npz
-patch_fno_w300_s43 r2_linear.py fno rel 16 300 1e-3 43 --data forcing_patch_v2.npz
-patch_fno_w300_s44 r2_linear.py fno rel 16 300 1e-3 44 --data forcing_patch_v2.npz
+smooth_fnoW64m12_w30_s42 r2_hetero.py fno rel 16 30 1e-3 42 --data hetero_smooth.npz --fno_width 64 --fno_modes 12
+smooth_fnoW64m16_w30_s42 r2_hetero.py fno rel 16 30 1e-3 42 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
+rough_fnoW64m12_w1_s42 r2_hetero.py fno rel 16 1 1e-3 42 --data hetero_rough.npz --fno_width 64 --fno_modes 12
+rough_fnoW64m16_w1_s42 r2_hetero.py fno rel 16 1 1e-3 42 --data hetero_rough.npz --fno_width 64 --fno_modes 16
+smooth_fnoW64m12_w30_s43 r2_hetero.py fno rel 16 30 1e-3 43 --data hetero_smooth.npz --fno_width 64 --fno_modes 12
+smooth_fnoW64m16_w30_s43 r2_hetero.py fno rel 16 30 1e-3 43 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
+rough_fnoW64m12_w1_s43 r2_hetero.py fno rel 16 1 1e-3 43 --data hetero_rough.npz --fno_width 64 --fno_modes 12
+rough_fnoW64m16_w1_s43 r2_hetero.py fno rel 16 1 1e-3 43 --data hetero_rough.npz --fno_width 64 --fno_modes 16
+smooth_fnoW64m12_w30_s44 r2_hetero.py fno rel 16 30 1e-3 44 --data hetero_smooth.npz --fno_width 64 --fno_modes 12
+smooth_fnoW64m16_w30_s44 r2_hetero.py fno rel 16 30 1e-3 44 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
+rough_fnoW64m12_w1_s44 r2_hetero.py fno rel 16 1 1e-3 44 --data hetero_rough.npz --fno_width 64 --fno_modes 12
+rough_fnoW64m16_w1_s44 r2_hetero.py fno rel 16 1 1e-3 44 --data hetero_rough.npz --fno_width 64 --fno_modes 16
+n1000_plain_field_M16_w1e-2_s42 r2_linear.py plain field 16 0.01 1e-3 42 --n_train 1000 --norm feature --max_epochs 40000
+n1000_plain_field_M16_w1e-2_s44 r2_linear.py plain field 16 0.01 1e-3 44 --n_train 1000 --norm feature --max_epochs 40000
+n300_plain_field_M16_w0_s42 r2_linear.py plain field 16 0 1e-3 42 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w0_s43 r2_linear.py plain field 16 0 1e-3 43 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w0_s44 r2_linear.py plain field 16 0 1e-3 44 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w1e-2_s42 r2_linear.py plain field 16 0.01 1e-3 42 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w1e-2_s43 r2_linear.py plain field 16 0.01 1e-3 43 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w1e-2_s44 r2_linear.py plain field 16 0.01 1e-3 44 --n_train 300 --norm feature --max_epochs 40000

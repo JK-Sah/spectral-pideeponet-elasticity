@@ -155,7 +155,8 @@ def hetero(d):
     for r in runs:
         a = r["args"]; field = "rough" if "rough" in a["data"] else "smooth"
         key = (f"{field}|{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}|P{a['cos_modes']}" if a["model"] != "fno"
-               else f"{field}|fno")
+               else f"{field}|fno" + ("" if (a["fno_width"], a["fno_modes"]) == (32, 12)
+                                      else f"|wd{a['fno_width']}md{a['fno_modes']}"))
         g[key][a["w_pde"]].append(r)
     sel = select(g, "val_error", lambda r: r["test"]["rel_l2_u"])
     for cfg, s in sel.items():
