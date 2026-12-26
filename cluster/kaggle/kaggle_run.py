@@ -22,7 +22,7 @@ Notebook cells (one line each):
     !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --gen bumps patch
     !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --timing smooth --reps 1
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, time
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tarfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -157,7 +157,7 @@ def run_queue(a, py, base):
     for l in (HERE / f"list_{a.queue}.txt").read_text().splitlines():
         if l.strip():
             tag, folder, _ = [x.strip() for x in l.split(",")]
-            if not done(folder, tag):
+            if re.search(a.match, tag) and not done(folder, tag):
                 todo.append((tag, folder))
     print(f"{len(todo)} {a.queue} jobs to run", flush=True)
     gpu = a.queue == "gpu" and has_gpu()
@@ -183,6 +183,8 @@ def main():
     ap.add_argument("--queue", choices=["cpu", "gpu"])
     ap.add_argument("--parallel", type=int, default=1, help="jobs at a time (2 on a two-GPU session)")
     ap.add_argument("--hours", type=float, default=10.0, help="stop starting new jobs after this")
+    ap.add_argument("--match", default="", help="run only jobs whose tag matches this regular expression, "
+                                                "to split a queue between sessions")
     ap.add_argument("--gen", nargs="*", help="regenerate forcing families (bumps, patch)")
     ap.add_argument("--timing", help="time one benchmark: linear, smooth, rough or nonlinear")
     ap.add_argument("--reps", type=int, default=1)

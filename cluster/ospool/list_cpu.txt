@@ -1,8 +1,6 @@
-n1000_plain_field_M16_w1e-2_s42, nsize, NONE
-n1000_plain_field_M16_w1e-2_s44, nsize, NONE
-n300_plain_field_M16_w0_s42, nsize, NONE
-n300_plain_field_M16_w0_s43, nsize, NONE
-n300_plain_field_M16_w0_s44, nsize, NONE
-n300_plain_field_M16_w1e-2_s42, nsize, NONE
-n300_plain_field_M16_w1e-2_s43, nsize, NONE
-n300_plain_field_M16_w1e-2_s44, nsize, NONE
+nl_specFG_M100_s111, nonlinear, nonlinear.npz
+nl_specFG_M100_s222, nonlinear, nonlinear.npz
+nl_specFG_M100_s333, nonlinear, nonlinear.npz
+nl_specFG_M64h512_s111, nonlinear, nonlinear.npz
+nl_specFG_M64h512_s222, nonlinear, nonlinear.npz
+nl_specFG_M64h512_s333, nonlinear, nonlinear.npz

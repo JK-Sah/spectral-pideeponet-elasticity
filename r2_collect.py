@@ -188,7 +188,11 @@ def nonlinear(d):
     runs = load(f"{d}/nonlinear/nl_*.json")
     by = defaultdict(list)
     for r in runs:
-        by[f"{r['args']['model']}|{r['args']['loss']}{nrm(r['args'])}"].append(r)
+        a = r["args"]                        # models of another size than the first one tried get their own key
+        size = (("" if (a["fno_width"], a["fno_modes"]) == (32, 12) else f"|wd{a['fno_width']}md{a['fno_modes']}")
+                if a["model"] == "fno" else
+                ("" if (a["trunk"], a["hidden"]) == (64, 256) else f"|M{a['trunk']}|h{a['hidden']}"))
+        by[f"{a['model']}|{a['loss']}{nrm(a)}{size}"].append(r)
     out = {m: dict(test=ms([r["test_error"] for r in rs]), val=ms([r["val_error"] for r in rs]),
                    per_seed=[r["test_error"] for r in rs], n_params=rs[0].get("n_params"),
                    selected_epochs=[r["selected_epoch"] for r in rs], stop=[r["stop_reason"] for r in rs])
