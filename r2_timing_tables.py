@@ -6,10 +6,12 @@ r2_timing_tables.py
 Merge the interleaved timing passes and print the LaTeX rows and derived
 figures that quote a cost, so that no timing is typed by hand.
 
-Input : results_revision/r2/timing/timing_<bench>_kaggle_*.json (three passes of
-        r2_timing_{linear,hetero,nonlinear}.py), sizes_<bench>_pass*.json (three
-        later passes over every network size, r2_timing_sizes.py), summary.json,
-        and the training minutes of the selected runs.
+Input : results_revision/r2/timing/session/timing_<bench>_pass*.json (three
+        interleaved passes of r2_timing_{linear,hetero,nonlinear}.py over every
+        method and network size, one session on one machine), machine.json,
+        summary.json, and the training minutes of the selected runs.
+        timing_<bench>_kaggle_*.json, an earlier session on another processor,
+        is compared with it and quoted nowhere else.
 Output: results_revision/r2/timing/merged/<bench>.json, the element-wise median
         over the passes in the layout of a single pass (read by r2_figures.py),
         with the spread of the passes under "passes".
@@ -61,12 +63,18 @@ def costs(o, path=""):
         yield path, o
 
 
-def merge(bench):
-    files = sorted(TIM.glob(f"timing_{bench}_kaggle_*.json"))
+def load_passes(pattern):
+    files = sorted(TIM.glob(pattern))
     if len(files) != 3:
-        raise SystemExit(f"{bench}: expected three passes, found {len(files)}")
-    D = [json.loads(p.read_text()) for p in files]
+        raise SystemExit(f"{pattern}: expected three passes, found {len(files)}")
+    return files, [json.loads(p.read_text()) for p in files]
+
+
+def merge(bench):
+    files, D = load_passes(f"session/timing_{bench}_pass*.json")
     m = median_tree(D)
+    for v in m["learned"].values():             # these networks are untrained: only their cost means anything
+        v.update(rel_err=None, untrained=True)
     dev = {}
     for rows in zip(*(list(costs(d)) for d in D)):
         v = np.array([r[1] for r in rows])
@@ -79,27 +87,17 @@ def merge(bench):
     return m, dev
 
 
-def add_sizes(bench, m, dev):
-    """Add the network sizes timed in the later passes to the merged costs of a
-    benchmark, and return later / earlier cost of everything timed in both."""
-    files = sorted(TIM.glob(f"sizes_{bench}_pass*.json"))
-    if len(files) != 3:
-        raise SystemExit(f"{bench}: expected three passes over the sizes, found {len(files)}")
-    D = [json.loads(p.read_text()) for p in files]
-    s = median_tree([{k: v for k, v in d["learned"].items()} for d in D])
-    for rows in zip(*(list(costs(d["learned"])) for d in D)):
-        if rows[0][0].split("/")[1] not in m["learned"]:
-            v = np.array([r[1] for r in rows])
-            dev[f"{bench}/learned{rows[0][0]}"] = (float(np.median(v)), float(np.abs(v / np.median(v) - 1).max()))
-    old = dict(costs(m))
-    both = [dict(costs(d)) for d in D]
-    ratio = {k: float(np.median([b[k] for b in both]) / v) for k, v in old.items() if all(k in b for b in both)}
-    for k, v in s.items():
-        if k not in m["learned"]:
-            m["learned"][k] = dict(v, rel_err=None, untrained=True)     # the cost only: these weights are random
-    m["sizes"] = dict(files=[p.name for p in files], ratio_to_earlier_passes=ratio)
-    (TIM / "merged" / f"{bench}.json").write_text(json.dumps(m, indent=1))
-    return ratio
+def other_processor(bench, m):
+    """Cost here / cost in the earlier session on another processor, for everything
+    timed in both.  That session ran the FNOs in the reference layout, so the
+    comparison uses the same layout."""
+    _, D = load_passes(f"timing_{bench}_kaggle_*.json")
+    old, new = dict(costs(median_tree(D))), dict(costs(m))
+    for k, v in m["learned"].items():
+        if v["reference_layout"]:
+            new[f"/learned/{k}/single_query_ms"] = v["reference_layout"]["single"]
+            new[f"/learned/{k}/batched_ms_per_sample"] = v["reference_layout"]["batched"]
+    return {k: (new[k], v) for k, v in old.items() if k in new}
 
 
 def timing_name(cfg):
@@ -175,13 +173,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    M, dev, again = {}, {}, {}
+    M, dev, other = {}, {}, {}
     S = json.loads((R2 / "summary.json").read_text())
     for b in BENCH:
         M[b], d = merge(b)
-        again.update({f"{b}{k}": v for k, v in add_sizes(b, M[b], d).items()})
+        other.update({f"{b}{k}": v for k, v in other_processor(b, M[b]).items()})
         dev.update(d)
     rows, derived = [], {}
+    derived["processor"] = json.loads((TIM / "session" / "machine.json").read_text())["cpu"]
+    derived["FNO reference layout / stored layout, single and batched"] = {
+        f"{b} {k.split('|')[0]}": f"{v['reference_layout']['single'] / v['single_query_ms']:.2f}, "
+                                  f"{v['reference_layout']['batched'] / v['batched_ms_per_sample']:.2f}"
+        for b in BENCH for k, v in M[b]["learned"].items() if v["reference_layout"]}
 
     # ------------------------------------------------------ fixed operator
     L = M["linear"]
@@ -345,10 +348,17 @@ def main():
                                        f"r128/fno {g(128) / fno:.1f}, r128/r32 {g(128) / g(32):.2f}, r32/fno {g(32) / fno:.1f}")
 
     # ------------------------------------------------------ spread, platforms
-    x = np.array(list(again.values()))
-    off = sorted(again.items(), key=lambda kv: -abs(np.log(kv[1])))[:4]
-    derived["later / earlier passes"] = (f"{len(x)} costs timed in both: median ratio {np.median(x):.3f}, "
-                                         f"{(np.abs(x - 1) <= .1).sum()} within 10%; furthest {off}")
+    x = np.array([h / o for h, o in other.values()])
+    far = sorted(other, key=lambda k: -abs(np.log(other[k][0] / other[k][1] / np.median(x))))[:4]
+    derived["here / earlier session on another processor"] = (
+        f"{len(x)} costs timed in both: median ratio {np.median(x):.2f}, range {x.min():.2f}-{x.max():.2f}; "
+        f"furthest from the median {[(k, round(other[k][0] / other[k][1], 2)) for k in far]}")
+    for b in BENCH:
+        one = {k: v for k, v in other.items() if k.startswith(b) and "per_sample" not in k and "batched" not in k}
+        swaps = [(p, q) for i, p in enumerate(one) for q in list(one)[i + 1:]
+                 if (one[p][0] - one[q][0]) * (one[p][1] - one[q][1]) < 0]
+        derived[f"{b}: pairs of single-query costs in another order on the other processor"] = (
+            f"{len(swaps)} of {len(one) * (len(one) - 1) // 2}: {swaps[:6]}")
     d = np.array([x for _, x in dev.values()])
     over = [(x, k) for k, (m, x) in dev.items() if m >= 1]
     under = [(x, k) for k, (m, x) in dev.items() if m < 1]
