@@ -32,6 +32,7 @@ import matplotlib.pyplot as plt
 import torch
 
 from cmame_extended_study import PhysicsConfig, fd_strain_stress
+from r2_timing_tables import timing_name
 
 RES = Path("results_revision")
 R2 = RES / "r2"
@@ -128,7 +129,7 @@ def fig_pareto():
     for key, M in (("plain|field/none|M16", 16), ("plain|field/none|M64", 64)):
         x, y = median_single(T, f"plain_M{M}"), LIN[key]["test_mean"]
         ax.plot([x], [y], "D", color=C_SPEC, label="Spectral DeepONet" if M == 16 else None)
-        lbl(ax, x, y, f"$M$={M}", dx=-7, dy=-8 if M == 16 else 1, ha="right")
+        lbl(ax, x, y, f"$M$={M}", dx=7, dy=-6 if M == 16 else 0)
     for prefix, key, mk, name in (("fno", "fno|rel|M16|wd32md12", "P", "FNO"),
                                   ("fno_matched", "fno|rel|M16|wd9md14", "X", "FNO, 14 modes, width 9")):
         x, y = median_single(T, prefix), LIN[key]["test_mean"]
@@ -136,8 +137,8 @@ def fig_pareto():
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Single-query cost (ms)"); ax.set_ylabel(r"Displacement relative $L^2$ error")
     ax.set_title("Fixed-operator benchmark: error against single-query cost")
-    ax.set_ylim(1e-7, 1.5); ax.set_xlim(0.018, 40)
-    ax.legend(fontsize=6.8, loc="upper right", framealpha=0.95)
+    ax.set_ylim(1e-7, 1.5); ax.set_xlim(0.03, 50)
+    ax.legend(fontsize=6.8, loc="lower right", bbox_to_anchor=(1.0, 0.12), framealpha=0.95)
     fig.savefig(OUT / "Figure_11_pareto.pdf"); plt.close(fig)
 
 
@@ -260,6 +261,35 @@ LEARNED_HET = {"smooth": (("fno", "smooth|fno", "P", C_FNO, "FNO"),
                          ("cnn_M64", "rough|cnn|field/none|M64|P16", "s", C_SPEC, "Spectral, conv. encoder"))}
 
 
+def with_sizes(families, chosen):
+    """Insert the size chosen on validation after the first size tried, where they differ."""
+    out = []
+    for prefix, key, mk, col, name in families:
+        out.append((prefix, key, mk, col, name, None))
+        if chosen.get(key, key) != key:
+            out.append((timing_name(chosen[key]), chosen[key], mk, col, None, prefix))
+    return out
+
+
+def fno_family(keys, first):
+    """Timing name and result key of every FNO size tried on one benchmark."""
+    return [(timing_name(k), k) for k in keys if k == first or k.startswith(first + "|wd")]
+
+
+def draw_learned(ax, T, rows, err, sizes=()):
+    """A large marker for the first and for the selected size, joined by a line, and
+    a small one for every other FNO size tried."""
+    pos = {}
+    for prefix, key in sizes:
+        ax.plot(median_single(T, prefix), err(key), "P", ms=4, color=C_FNO, ls="none")
+    for prefix, key, mk, col, name, first in rows:
+        pos[prefix] = median_single(T, prefix), err(key)
+        if first:
+            ax.plot(*zip(pos[first], pos[prefix]), ":", color=col, lw=1.0)
+            lbl(ax, *pos[prefix], "chosen size", dx=6, dy=-3)
+        ax.plot(*pos[prefix], mk, ms=8, color=col, label=name, mfc="white" if mk == "s" else col, ls="none")
+
+
 def het_timing(field):
     return json.loads((TIM / f"{field}.json").read_text())
 
@@ -301,7 +331,7 @@ def fig_romcliff():
         b.plot(r, [x["field_to_field_ms"] for x in T["rom"]], st, color=C_ROM, mfc=mfc, label=f"POD\u2013Galerkin, {field}")
         fem = next(x for x in T["fem"] if x["nodes"] == 29)["field_to_field_ms"]
         b.axhline(fem, color=INK, lw=0.9, ls="--" if field == "rough" else "-")
-    lbl(b, r[0], fem, "FEM $28\\times28$, both fields", dx=0, dy=4)
+    lbl(b, r[-1], fem, "FEM $28\\times28$, both fields", dx=0, dy=4, ha="right")
     a.set_yscale("log"); a.set_xlabel("POD rank $r$"); a.set_ylabel(r"Displacement relative $L^2$ error")
     a.set_title("(a) Reduced-model error against rank (dotted: projection floor)")
     b.set_xlabel("POD rank $r$"); b.set_ylabel("Single-query cost (ms)")
@@ -320,15 +350,18 @@ def fig_crossover():
                 label="POD\u2013Galerkin (rank $r$)")
         for x in T["rom"]:
             if x["rank"] in (32, 128, 512):
-                lbl(ax, x["field_to_field_ms"], x["rel_err"], f"$r$={x['rank']}", dx=5, dy=5)
+                below = field == "smooth" and x["rank"] == 128
+                lbl(ax, x["field_to_field_ms"], x["rel_err"], f"$r$={x['rank']}", dx=-5 if below else 5,
+                    dy=-9 if below else 5, ha="right" if below else "left")
         fem = sorted(T["fem"], key=lambda x: x["nodes"])
         fy = [REFINE[field][f"{x['nodes'] - 1}x{x['nodes'] - 1}"] for x in fem]
         ax.plot([x["field_to_field_ms"] for x in fem], fy, "-o", color=INK, label="Q4 FEM per query (mesh)")
         for x, y in zip(fem, fy):
-            lbl(ax, x["field_to_field_ms"], y, f"{x['nodes'] - 1}$\\times${x['nodes'] - 1}", dx=-5, dy=-10, ha="right")
-        for prefix, key, mk, col, name in LEARNED_HET[field]:
-            ax.plot([median_single(T, prefix)], [HET[key]["test_mean"]], mk, ms=8, color=col, label=name,
-                    mfc="white" if mk == "s" else col)
+            lbl(ax, x["field_to_field_ms"], y, f"{x['nodes'] - 1}$\\times${x['nodes'] - 1}",
+                **({15: dict(dx=-5, dy=-10, ha="right") if field == "smooth" else dict(dx=7, dy=-2),
+                       29: dict(dx=2, dy=-14, ha="right")}.get(x["nodes"], dict(dx=-7, dy=-4, ha="right"))))
+        draw_learned(ax, T, with_sizes(LEARNED_HET[field], S["hetero"]["size"]), lambda k: HET[k]["test_mean"],
+                     fno_family(HET, f"{field}|fno"))
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("Single-query cost (ms)"); ax.set_title(title)
         ax.legend(fontsize=6.8, framealpha=0.95, loc="lower left")
     axs[0].set_ylabel(r"Displacement relative $L^2$ error")
@@ -355,13 +388,14 @@ def fig_nonlinear():
     ax.axvline(newton, color=INK, ls="--", lw=1.0)
     ax.annotate(f"Newton-FEM reference, 3 increments ({newton:.0f} ms)", xy=(newton, 0.5),
                 xycoords=("data", "axes fraction"), rotation=90, fontsize=7.2, color=INK,
-                ha="right", va="center", xytext=(-3, 0), textcoords="offset points")
-    for prefix, key, mk, col, name in (("fno", "fno|rel", "P", C_FNO, "FNO"),
-                                       ("spec", NL["spec_selected"], "D", C_SPEC, "Spectral DeepONet, $M$=64")):
-        ax.plot([median_single(T, prefix)], [NL[key]["test"][0]], mk, ms=8, color=col, label=name)
+                ha="left", va="center", xytext=(3, 0), textcoords="offset points")
+    fam = (("fno", "fno|rel", "P", C_FNO, "FNO"), ("spec", "spec|field/global", "D", C_SPEC, "Spectral DeepONet, $M$=64"))
+    draw_learned(ax, T, with_sizes(fam, {"fno|rel": NL["fno_selected"], "spec|field/global": NL["spec_selected"]}),
+                 lambda k: NL[k]["test"][0], fno_family(NL, "fno|rel"))
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Single-query cost (ms)"); ax.set_ylabel(r"Displacement relative $L^2$ error")
     ax.set_title("Finite-strain hyperelasticity: error against single-query cost")
+    ax.set_xlim(0.25, 400)
     ax.legend(fontsize=6.8, framealpha=0.95, loc="lower left")
     fig.savefig(OUT / "Figure_15_nonlinear.pdf"); plt.close(fig)
 

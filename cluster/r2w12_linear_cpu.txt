@@ -1,0 +1,6 @@
+plain_fieldN_M16h512_w0_s42 plain field 16 0 1e-3 42 --norm none --hidden 512
+plain_fieldN_M16h512_w0_s43 plain field 16 0 1e-3 43 --norm none --hidden 512
+plain_fieldN_M16h512_w0_s44 plain field 16 0 1e-3 44 --norm none --hidden 512
+plain_fieldN_M16h512_w1e-2_s42 plain field 16 0.01 1e-3 42 --norm none --hidden 512
+plain_fieldN_M16h512_w1e-2_s43 plain field 16 0.01 1e-3 43 --norm none --hidden 512
+plain_fieldN_M16h512_w1e-2_s44 plain field 16 0.01 1e-3 44 --norm none --hidden 512

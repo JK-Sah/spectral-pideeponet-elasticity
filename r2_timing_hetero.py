@@ -182,13 +182,17 @@ def main():
         args = argparse.Namespace(**ck["args"])
         m = rh.build(args, phys, f_tr, E_tr, u_tr); m.load_state_dict(ck["state_dict"]); m.eval()
         nb = min(a.batch, f_te.shape[0])
+        fast, diff = rc.for_inference(m, f_te[:8], E_te[:8])
         with torch.no_grad():
-            s1 = timed(lambda: m(f_te[:1], E_te[:1]), 5, 50)["median_ms"]
-            sb = timed(lambda: m(f_te[:nb], E_te[:nb]), 3, 10)["median_ms"] / nb
+            s1 = timed(lambda: fast(f_te[:1], E_te[:1]), 5, 50)["median_ms"]
+            sb = timed(lambda: fast(f_te[:nb], E_te[:nb]), 3, 10)["median_ms"] / nb
+            ref = None if fast is m else dict(          # the layout of the reference implementation, for comparison
+                single=timed(lambda: m(f_te[:1], E_te[:1]), 5, 50)["median_ms"],
+                batched=timed(lambda: m(f_te[:nb], E_te[:nb]), 3, 10)["median_ms"] / nb)
             up = torch.cat([m(f_te[i:i + 100], E_te[i:i + 100]) for i in range(0, len(f_te), 100)])
         err = float(((up - u_te).flatten(1).norm(dim=1) / u_te.flatten(1).norm(dim=1)).mean())
         learned[name] = dict(checkpoint=str(path), single_query_ms=s1, batched_ms_per_sample=sb,
-                             rel_err=err, n_params=int(sum(p.numel() for p in m.parameters())),
+                             reference_layout=ref, rel_err=err, n_params=int(sum(p.numel() for p in m.parameters())),
                              storage_MB=sum(p.numel() * p.element_size() for p in m.state_dict().values()) / 2**20,
                              subnormal_fraction=rc.subnormal_fraction(m))
         print(f"[{name}] err {err:.4f}  single {s1:.3f} ms  batched {sb:.4f} ms/sample", flush=True)

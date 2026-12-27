@@ -169,11 +169,15 @@ def main():
         ck = torch.load(path, map_location="cpu", weights_only=False)
         args = argparse.Namespace(**ck["args"])
         m = rl.build(args, phys, build_modes(args.trunk), tr); m.load_state_dict(ck["state_dict"]); m.eval()
+        fast, diff = rc.for_inference(m, F[:8])
         with torch.no_grad():
-            s1 = timed(lambda: m(f1), 10, 100)["median_ms"]
-            sb = timed(lambda: m(F), 3, 10)["median_ms"] / 128
+            s1 = timed(lambda: fast(f1), 10, 100)["median_ms"]
+            sb = timed(lambda: fast(F), 3, 10)["median_ms"] / 128
+            ref = None if fast is m else dict(          # the layout of the reference implementation, for comparison
+                single=timed(lambda: m(f1), 10, 100)["median_ms"],
+                batched=timed(lambda: m(F), 3, 10)["median_ms"] / 128)
         learned[name] = dict(checkpoint=str(path), single_query_ms=s1, batched_ms_per_sample=sb,
-                             n_params=int(sum(p.numel() for p in m.parameters())),
+                             reference_layout=ref, n_params=int(sum(p.numel() for p in m.parameters())),
                              subnormal_fraction=rc.subnormal_fraction(m))
         print(f"[{name}] single {s1:.4f} ms  batched {sb:.5f} ms/sample", flush=True)
     out["learned"] = learned

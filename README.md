@@ -124,7 +124,8 @@ validation.
 | `r2_collect.py` | Selects on validation and writes `results_revision/r2/summary.json`, including the paired finite-strain comparison |
 | `r2_select_ckpts.py`, `r2_eval_linear.py` | Checkpoint lists; noise, out-of-distribution and field evaluations |
 | `r2_timing_linear.py`, `r2_timing_hetero.py`, `r2_timing_nonlinear.py` | Per-query cost of every method, from input field to output field |
-| `r2_timing_tables.py` | Merges the three timing passes and prints the table rows |
+| `r2_timing_sizes.py` | Untrained networks of every size tried, for the timing session |
+| `r2_timing_tables.py` | Merges the three passes of the timing session (`results_revision/r2/timing/session/`), compares them with an earlier session on another processor, and prints the table rows |
 | `r2_figures.py` | All figures of the current paper |
 
 `cluster/r2*.txt` and `cluster/ospool/jobs.txt` list the training runs;

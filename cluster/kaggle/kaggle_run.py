@@ -22,7 +22,7 @@ Notebook cells (one line each):
     !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --gen bumps patch
     !python /kaggle/input/datasets/janusah/cmame-r2/kaggle_run.py --timing smooth --reps 1
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, time
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tarfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -157,7 +157,7 @@ def run_queue(a, py, base):
     for l in (HERE / f"list_{a.queue}.txt").read_text().splitlines():
         if l.strip():
             tag, folder, _ = [x.strip() for x in l.split(",")]
-            if not done(folder, tag):
+            if re.search(a.match, tag) and not done(folder, tag):
                 todo.append((tag, folder))
     print(f"{len(todo)} {a.queue} jobs to run", flush=True)
     gpu = a.queue == "gpu" and has_gpu()
@@ -183,8 +183,11 @@ def main():
     ap.add_argument("--queue", choices=["cpu", "gpu"])
     ap.add_argument("--parallel", type=int, default=1, help="jobs at a time (2 on a two-GPU session)")
     ap.add_argument("--hours", type=float, default=10.0, help="stop starting new jobs after this")
+    ap.add_argument("--match", default="", help="run only jobs whose tag matches this regular expression, "
+                                                "to split a queue between sessions")
     ap.add_argument("--gen", nargs="*", help="regenerate forcing families (bumps, patch)")
     ap.add_argument("--timing", help="time one benchmark: linear, smooth, rough or nonlinear")
+    ap.add_argument("--sizes", action="store_true", help="time every model size on all benchmarks (--reps passes)")
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--threads", type=int, default=2,
                     help="threads for --timing: the physical cores (a Kaggle CPU session has 4 vCPUs on 2 cores, "
@@ -219,6 +222,24 @@ def main():
         for r in range(1, a.reps + 1):
             out = WORK / "results" / "timing" / f"timing_{b}_kaggle_{int(time.time())}.json"
             sh(f"cd {base} && {py} code/{script} --ckpts ckpts_{b}.json --threads {a.threads} {extra} --out {out}")
+    if a.sizes:                          # every model size, untrained, in interleaved passes over the benchmarks
+        dat = {b: find_data(f) for b, f in (("smooth", "hetero_smooth.npz"), ("rough", "hetero_rough.npz"),
+                                            ("nonlinear", "nonlinear.npz"))}
+        for v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+            os.environ[v] = str(a.threads)
+        res = WORK / "results" / "timing_all"
+        res.mkdir(parents=True, exist_ok=True)
+        sh(f"lscpu > {res / 'lscpu.txt'}")
+        sh(f"cd {base} && {py} code/r2_timing_sizes.py --out sizes " + " ".join(f"--{b} {p}" for b, p in dat.items()))
+        for r in range(1, a.reps + 1):
+            for b, script in (("linear", "linear"), ("smooth", "hetero"), ("rough", "hetero"), ("nonlinear", "nonlinear")):
+                extra = f"--data {dat[b]}" if b in dat else ""
+                if b == "nonlinear":
+                    extra += " --n0 1 2 3 6 --ranks 4 8 16 24 32 48 64 96 128"
+                sh(f"cd {base} && {py} code/r2_timing_{script}.py --ckpts sizes/ckpts_{b}.json --threads {a.threads} "
+                   f"{extra} --out {res / f'timing_{b}_pass{r}.json'}")
+        cpu = next((x.split(":")[1].strip() for x in open("/proc/cpuinfo") if x.startswith("model name")), "?")
+        (res / "machine.json").write_text(json.dumps(dict(cpu=cpu, lscpu=(res / "lscpu.txt").read_text())))
     if a.queue:
         run_queue(a, py, base)
 

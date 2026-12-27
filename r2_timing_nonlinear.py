@@ -111,13 +111,18 @@ def main():
             m = rc.NormSpectral(build_modes(ar.trunk), PhysicsConfig(res=ftr.shape[1], nu=0.30), ftr, utr,
                                 ar.hidden, ar.depth, norm=getattr(ar, "norm", "feature"))
         m.load_state_dict(ck["state_dict"]); m.eval()
+        fast, diff = rc.for_inference(m, fT[:8])
+        one = [fT[i:i + 1] for i in range(50)]
         with torch.no_grad():
-            s1 = nc.timed(lambda x: m(x), [fT[i:i + 1] for i in range(50)], warm=10, reps=100)["median_ms"]
-            sb = nc.timed(lambda x: m(x), [fT[:128]], warm=3, reps=10)["median_ms"] / 128
+            s1 = nc.timed(lambda x: fast(x), one, warm=10, reps=100)["median_ms"]
+            sb = nc.timed(lambda x: fast(x), [fT[:128]], warm=3, reps=10)["median_ms"] / 128
+            ref = None if fast is m else dict(          # the layout of the reference implementation, for comparison
+                single=nc.timed(lambda x: m(x), one, warm=10, reps=100)["median_ms"],
+                batched=nc.timed(lambda x: m(x), [fT[:128]], warm=3, reps=10)["median_ms"] / 128)
             up = torch.cat([m(fT[i:i + 100]) for i in range(0, len(fT), 100)])
         err = float(((up - uT).flatten(1).norm(dim=1) / uT.flatten(1).norm(dim=1)).mean())
         learned[name] = dict(checkpoint=str(path), single_query_ms=s1, batched_ms_per_sample=sb, rel_err=err,
-                             n_params=int(sum(p.numel() for p in m.parameters())),
+                             reference_layout=ref, n_params=int(sum(p.numel() for p in m.parameters())),
                              subnormal_fraction=rc.subnormal_fraction(m))
         print(f"[{name}] err {err:.4f}  single {s1:.3f} ms  batched {sb:.4f} ms/sample", flush=True)
     out["learned"] = learned

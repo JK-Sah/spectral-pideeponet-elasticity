@@ -21,7 +21,7 @@ Turn the R2 run files into the numbers the revised paper and letter quote.
 
     python r2_collect.py --runs results_revision/r2 --out results_revision/r2/summary.json
 """
-import argparse, json, glob
+import argparse, json, glob, re
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
@@ -78,7 +78,8 @@ def linear(d):
     for r in runs:
         a = r["args"]
         key = (f"{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}"
-               + (f"|wd{a['fno_width']}md{a['fno_modes']}" if a["model"] == "fno" else ""))
+               + (f"|wd{a['fno_width']}md{a['fno_modes']}" if a["model"] == "fno" else
+                  "" if a["hidden"] == 192 else f"|h{a['hidden']}"))
         if a["model"] == "anchored" and float(a["lr"]) != 1e-3:
             lrs[f"anchored|lr{a['lr']}|M{a['trunk']}"].append(r); continue
         g[key][a["w_pde"]].append(r)
@@ -100,10 +101,12 @@ def linear(d):
     abl = {}
     for cfg, s in sel.items():
         if cfg.startswith("plain|"):
-            _, loss, M = cfg.split("|")
+            _, loss, M, *wide = cfg.split("|")
+            if wide:
+                continue
             abl.setdefault(M, {})[loss] = dict(no_residual=s["test_by_w"].get("0.0"),
                                                residual_selected=s["test_mean"], w_star=s["w_star"])
-    return dict(selection=sel, best=best_loss(sel), ablation_plain=abl, anchored_lr=anch, n_runs=len(runs))
+    return dict(selection=sel, best=best_loss(sel), size=best_size(sel), ablation_plain=abl, anchored_lr=anch, n_runs=len(runs))
 
 
 def side(d, folder, prefix):
@@ -126,6 +129,17 @@ def side(d, folder, prefix):
             s[k] = ms([r["test"].get(k) for r in rs])[0]
         s["epoch0_selected"] = sum(r["selected_epoch"] == 0 for r in rs)
     return dict(selection=sel, best=best_loss(sel), closed_form=cf, n_runs=len(runs))
+
+
+def best_size(sel):
+    """Treat the network size as a hyperparameter too: among configurations that
+    differ only in FNO width and modes or in branch width, keep the lowest
+    validation error, each at its own selected residual weight.
+    Returns {configuration at the first size tried: configuration chosen}."""
+    groups = defaultdict(list)
+    for cfg in sel:
+        groups[re.sub(r"\|(wd\d+md\d+|h\d+)$", "", cfg)].append(cfg)
+    return {b: min(c, key=lambda k: sel[k]["val_star"]) for b, c in groups.items() if len(c) > 1}
 
 
 def best_loss(sel):
@@ -154,8 +168,10 @@ def hetero(d):
     g = defaultdict(lambda: defaultdict(list))
     for r in runs:
         a = r["args"]; field = "rough" if "rough" in a["data"] else "smooth"
-        key = (f"{field}|{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}|P{a['cos_modes']}" if a["model"] != "fno"
-               else f"{field}|fno")
+        wide = "" if a["hidden"] == (256 if field == "rough" else 192) else f"|h{a['hidden']}"
+        key = (f"{field}|{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}|P{a['cos_modes']}{wide}" if a["model"] != "fno"
+               else f"{field}|fno" + ("" if (a["fno_width"], a["fno_modes"]) == (32, 12)
+                                      else f"|wd{a['fno_width']}md{a['fno_modes']}"))
         g[key][a["w_pde"]].append(r)
     sel = select(g, "val_error", lambda r: r["test"]["rel_l2_u"])
     for cfg, s in sel.items():
@@ -167,7 +183,7 @@ def hetero(d):
         for k in ("rel_l2_strain", "rel_l2_stress", "rel_energy", "residual_mse"):
             s[k] = ms([r["test"].get(k) for r in rs])[0]
         s["n_params"] = rs[0].get("n_params")
-    return dict(selection=sel, best=best_loss(sel), n_runs=len(runs))
+    return dict(selection=sel, best=best_loss(sel), size=best_size(sel), n_runs=len(runs))
 
 
 def paired(e_a, e_b, n_boot=10000, seed=0):
@@ -187,7 +203,11 @@ def nonlinear(d):
     runs = load(f"{d}/nonlinear/nl_*.json")
     by = defaultdict(list)
     for r in runs:
-        by[f"{r['args']['model']}|{r['args']['loss']}{nrm(r['args'])}"].append(r)
+        a = r["args"]                        # models of another size than the first one tried get their own key
+        size = (("" if (a["fno_width"], a["fno_modes"]) == (32, 12) else f"|wd{a['fno_width']}md{a['fno_modes']}")
+                if a["model"] == "fno" else
+                ("" if (a["trunk"], a["hidden"]) == (64, 256) else f"|M{a['trunk']}|h{a['hidden']}"))
+        by[f"{a['model']}|{a['loss']}{nrm(a)}{size}"].append(r)
     out = {m: dict(test=ms([r["test_error"] for r in rs]), val=ms([r["val_error"] for r in rs]),
                    per_seed=[r["test_error"] for r in rs], n_params=rs[0].get("n_params"),
                    selected_epochs=[r["selected_epoch"] for r in rs], stop=[r["stop_reason"] for r in rs])
@@ -196,6 +216,9 @@ def nonlinear(d):
     spec = [k for k in by if k.startswith("spec|")]
     if spec:
         out["spec_selected"] = min(spec, key=lambda k: out[k]["val"][0])
+    fno = [k for k in by if k.startswith("fno|")]
+    if fno:                                  # and so is the size of either model
+        out["fno_selected"] = min(fno, key=lambda k: out[k]["val"][0])
 
     def rank_rows(rows):
         return [dict(r=x["r"], val=x["val"]["err_mean"], test=x["test"]["err_mean"],

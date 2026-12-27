@@ -37,7 +37,8 @@ FOLDER = {"r2_linear": "linear", "r2w2_linear": "linear", "r2w3_linear": "linear
           "r2_hetero": "hetero", "r2w2_hetero": "hetero", "r2w3_hetero": "hetero", "r2w7_hetero": "hetero",
           "r2_nonlinear": "nonlinear", "r2w2_nonlinear": "nonlinear", "r2w3_nonlinear": "nonlinear",
           "r2w4_forcing": "forcing", "r2w8_forcing": "forcing", "r2w9_forcing": "forcing", "r2w4_nusweep": "nusweep", "r2w6_nusweep": "nusweep", "r2w4_ood": "ood",
-          "r2w4_nsize": "nsize", "r2w7_nsize": "nsize", "r2w5_r1mech": "r1mech"}
+          "r2w4_nsize": "nsize", "r2w7_nsize": "nsize", "r2w10_nsize": "nsize", "r2w10_hetero": "hetero", "r2w11_hetero": "hetero", "r2w11_nonlinear": "nonlinear", "r2w12_hetero": "hetero",
+          "r2w12_nonlinear": "nonlinear", "r2w12_linear": "linear", "r2w5_r1mech": "r1mech"}
 GPU_MODELS = {"fno"}
 
 # retraining for timing: (bench, key in the timing tables, script, model loss M w lr seed, extra)
@@ -74,6 +75,17 @@ def datafile(extra):
     return toks[toks.index("--data") + 1] if "--data" in toks else "NONE"
 
 
+def finished(path, extra):
+    """True if the result exists and was not cut off by a smaller epoch cap than this run asks for."""
+    if not path.exists():
+        return False
+    toks = extra.split()
+    if "--max_epochs" not in toks:
+        return True
+    rec = json.loads(path.read_text())
+    return rec["stop_reason"] != "max_epochs" or rec["epochs_run"] >= int(toks[toks.index("--max_epochs") + 1])
+
+
 def main():
     jobs, lists = [], {"cpu": [], "gpu": []}
     ckpts = {b: {} for b in BENCH_DATA}
@@ -93,9 +105,9 @@ def main():
             if not line.strip():
                 continue
             tok = line.split()
-            if (RES / folder / f"{tok[0]}.json").exists():
-                continue
             extra = localize(" ".join(tok[7:]))
+            if finished(RES / folder / f"{tok[0]}.json", extra):
+                continue
             jobs.append(f"{tok[0]} {SCRIPT[folder]} {' '.join(tok[1:7])} {extra}".rstrip())
             lists["gpu" if tok[1] in GPU_MODELS else "cpu"].append(f"{tok[0]}, {folder}, {datafile(extra)}")
     (HERE / "jobs.txt").write_text("\n".join(jobs) + "\n")

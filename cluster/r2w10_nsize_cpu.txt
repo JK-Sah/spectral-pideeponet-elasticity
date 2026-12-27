@@ -1,0 +1,8 @@
+n1000_plain_field_M16_w1e-2_s42 plain field 16 0.01 1e-3 42 --n_train 1000 --norm feature --max_epochs 40000
+n1000_plain_field_M16_w1e-2_s44 plain field 16 0.01 1e-3 44 --n_train 1000 --norm feature --max_epochs 40000
+n300_plain_field_M16_w0_s42 plain field 16 0 1e-3 42 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w0_s43 plain field 16 0 1e-3 43 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w0_s44 plain field 16 0 1e-3 44 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w1e-2_s42 plain field 16 0.01 1e-3 42 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w1e-2_s43 plain field 16 0.01 1e-3 43 --n_train 300 --norm feature --max_epochs 40000
+n300_plain_field_M16_w1e-2_s44 plain field 16 0.01 1e-3 44 --n_train 300 --norm feature --max_epochs 40000
