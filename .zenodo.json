@@ -11,7 +11,7 @@
   ],
   "license": "MIT",
   "access_right": "open",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "keywords": [
     "operator learning",
     "physics-informed neural networks",

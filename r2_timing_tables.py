@@ -31,10 +31,11 @@ TIM = R2 / "timing"
 TEX = Path("../CompMech_submission_ready/main_cm_sn.tex")
 BENCH = ("linear", "smooth", "rough", "nonlinear")
 
+# one-time costs measured on the cluster when the data were generated (Xeon Gold 6150)
 CORPUS_HET_S = 25 * 60.0        # 2,000 refined-mesh reference solves, CPU time
 N_CORPUS_NL = 1987              # Newton solves of the finite-strain corpus, six increments
 OFF_ROM_LIN_S = 0.11            # 200 snapshots and one SVD
-OFF_ROM_HET_S, OFF_ROM_NL_S, OFF_DEIM_NL_S = 1.0, 0.9, 7.1
+OFF_ROM_NL_S, OFF_DEIM_NL_S = 0.9, 7.1
 
 
 def median_tree(objs, path=""):
@@ -194,7 +195,6 @@ def main():
     cf = L["closed_form"]
     lrn = {k.split("|")[0]: v for k, v in L["learned"].items()}
     be = lambda off_s, q: big(1e3 * off_s / (ref - q)) if q < ref else "never"
-    t16, t64 = minutes("linear/plain_fieldN_M16_w0_s4*.json"), minutes("linear/plain_fieldN_M64_w0_s4*.json")
     rows += [
         f"$\\mathbf{{{ms(cf['numpy_single_ms'])}}}$ (NumPy), {ms(cf['torch_single_ms'])} (PyTorch) &",
         f"$\\mathbf{{{sig(cf['torch_batched_ms_per_sample'], 2)}}}$ & one least-squares solve & $<10^{{2}}$ \\\\",
@@ -205,13 +205,32 @@ def main():
         f"one factorization, {fem[28]['setup_ms'] / 1e3:.3f}\\,s & reference \\\\",
         f"Q4 FEM $56\\times56$       & 0.0025 & {fem[56]['amortized_ms']:.2f} & --- & one factorization, "
         f"{fem[56]['setup_ms'] / 1e3:.2f}\\,s & --- \\\\"]
-    for tag, name in (("fno", "FNO"), ("fno_matched", "FNO, 14 modes"), ("plain_M16", "M=16"), ("plain_M64", "M=64")):
+    for tag, lab, err, pattern in (
+            ("fno", "FNO ($w_\\mathrm{PDE}{=}10^{-3}$)", "0.0012", "fno_wd32_w1e-3"),
+            ("fno_matched", "FNO, 14 modes, width 9 ($w_\\mathrm{PDE}{=}10^{-2}$)", "0.0020", "fno_wd9_md14_w1e-2"),
+            ("plain_M16", "Spectral DeepONet ($M{=}16$, $w_\\mathrm{PDE}{=}0$)", "0.0024", "plain_fieldN_M16_w0"),
+            ("plain_M16_h512", "Spectral DeepONet ($M{=}16$, width 512, $w_\\mathrm{PDE}{=}0$)", "0.0021", "plain_fieldN_M16h512_w0"),
+            ("plain_M64", "Spectral DeepONet ($M{=}64$, $w_\\mathrm{PDE}{=}0$)", "0.0034", "plain_fieldN_M64_w0")):
         v = lrn[tag]
         s, bt = v["single_query_ms"], v["batched_ms_per_sample"]
-        off = {"plain_M16": t16, "plain_M64": t64}.get(tag)
-        derived[f"ledgerA {name}"] = f"{ms(s)} & {ms(bt)} & {'' if off is None else f'{off:.1f} min'} & " \
-                                     f"{'never' if bt >= ref else be(60 * off, bt)}"
-        rows.append(f"& {ms(s)} & {ms(bt)} & ")
+        t, dev_ = minutes_of([f"{pattern}_s{k}.json" for k in (42, 43, 44)])
+        rows.append(f"{lab} & {err} & {ms(s)} & {ms(bt)} & {f'{t:.0f}' if t >= 10 else f'{t:.1f}'}\\,min {dev_} & "
+                    f"{'never' if bt >= ref else be(60 * t, bt)} \\\\")
+    x_ = lambda q: "1$\\times$ (reference)" if q == ref else f"{sig(ref / q, 2)}$\\times$"
+    for n, e in ((14, "0.0411"), (28, "0.0099"), (56, "0.0025"), (112, "0.0006")):
+        q = fem[n]["amortized_ms"]
+        rows.append(f"FEM Q4, ${n}\\times{n}$ mesh & SciPy (SuperLU) & {e} & {ms(q)} & --- & {x_(q)} \\\\")
+    rows += [f"POD--Galerkin ($r{{=}}32$) & NumPy/SciPy (LAPACK) & 0.0099 & {ms(rom)} & --- & {x_(rom)} \\\\",
+             f"Closed-form read-out & NumPy & $4\\times10^{{-7}}$ & \\textbf{{{ms(cf['numpy_single_ms'])}}} & --- & "
+             f"{x_(cf['numpy_single_ms'])} \\\\",
+             f"Closed-form read-out & PyTorch & $4\\times10^{{-7}}$ & {ms(cf['torch_single_ms'])} & "
+             f"\\textbf{{{sig(cf['torch_batched_ms_per_sample'], 2)}}} & {x_(cf['torch_single_ms'])} / "
+             f"{x_(cf['torch_batched_ms_per_sample'])} \\\\"]
+    for tag, lab, err in (("plain_M16", "Spectral DeepONet ($M{=}16$)", "0.0024"),
+                          ("plain_M16_h512", "Spectral DeepONet ($M{=}16$, width 512)", "0.0021"),
+                          ("fno_matched", "FNO, 14 modes, width 9", "0.0020"), ("fno", "FNO", "0.0012")):
+        s, bt = lrn[tag]["single_query_ms"], lrn[tag]["batched_ms_per_sample"]
+        rows.append(f"{lab} & PyTorch & {err} & {ms(s)} & {ms(bt)} & {x_(s)} / {x_(bt)} \\\\")
     for n in (14, 28, 56, 112):
         derived[f"timing FEM {n}"] = f"{ms(fem[n]['amortized_ms'])} | {ref / fem[n]['amortized_ms']:.2f}x"
     derived["timing ROM 32"] = f"{ref / rom:.1f}x"
@@ -242,10 +261,11 @@ def main():
     f28 = {x["nodes"] - 1: x["field_to_field_ms"] for x in T["fem"]}
     R = {x["rank"]: x for x in T["rom"]}
     beh = lambda off_s, q: big(1e3 * (CORPUS_HET_S + off_s) / (f28[28] - q)) if q < f28[28] else "never"
+    svd = T["pod"]["svd_s"]
     for r, e in ((128, "$\\mathbf{0.0099}$"), (64, "0.0349"), (32, "0.137 ")):
         q = R[r]["field_to_field_ms"]
         rows.append(f"POD--Galerkin ROM ($r={r}$){' ' * (6 if r > 99 else 7)}& {e} & --- & {ms(q)} & --- & "
-                    f"{1458 * r * 8 / 1e6:.2f} & 1.0\\,s (POD) & {beh(OFF_ROM_HET_S, q)} \\\\")
+                    f"{1458 * r * 8 / 1e6:.2f} & {svd:.1f}\\,s (POD) & {beh(svd, q)} \\\\")
     for n, e in ((14, "0.037 "), (28, "0.0086")):
         rows.append(f"Q4 FEM (${n}\\times{n}$, per query) & {e} & --- & {ms(f28[n])} & --- & --- & --- & "
                     f"{'---' if n == 14 else 'reference'} \\\\")
@@ -274,6 +294,13 @@ def main():
                     f"{ms(v['batched_ms_per_sample'])} & {param_mb(v['n_params'], 'fno' if 'fno' in cfg else 'spec'):.2f} & "
                     f"{t:.0f}\\,min {dev_} & {beh(60 * t, v['single_query_ms'])} \\\\")
     # every size tried, both modulus fields and finite strain: error, cost, storage, training
+    def fno_size_row(first, wd, md, val, test, std, v, t, chosen_):
+        size = f"{wd}/{md}"
+        return (f"{first} & {'$' + chr(92) + 'mathbf{' + size + '}$' if chosen_ else size} & {100 * val:.2f} & "
+                f"${100 * test:.2f}\\pm{100 * std:.2f}$ & {ms(v['single_query_ms'])} & "
+                f"{ms(v['reference_layout']['single'])} & {ms(v['batched_ms_per_sample'])} & "
+                f"{param_mb(v['n_params'], 'fno'):.1f} & {t:.0f}\\,min \\\\")
+    fno_sizes, wdmd = [], lambda k: tuple(map(int, re.search(r"wd(\d+)md(\d+)", k).groups())) if "wd" in k else (32, 12)
     for cfg, s in sel.items():
         name = timing_name(cfg)
         base = re.sub(r"\|(wd\d+md\d+|h\d+)$", "", cfg)
@@ -281,6 +308,10 @@ def main():
         if base in chosen and name in T_:
             v = T_[name]
             t, dev_ = minutes_of(s["files"])
+            if "|fno" in cfg:
+                fno_sizes.append(((cfg.split("|")[0] == "rough", *wdmd(cfg)), fno_size_row(
+                    f"{cfg.split('|')[0].capitalize()} modulus", *wdmd(cfg), s["val_star"], s["test_mean"], s["test_std"],
+                    v, t, chosen[base] == cfg)))
             derived[f"size {cfg}{' <- chosen' if chosen[base] == cfg else ''}"] = (
                 f"w {s['w_star']:g}, val {100 * s['val_star']:.2f}, test {100 * s['test_mean']:.2f} +- {100 * s['test_std']:.2f} %, "
                 f"{ms(v['single_query_ms'])} / {ms(v['batched_ms_per_sample'])} ms, "
@@ -317,16 +348,20 @@ def main():
         t, dev_ = minutes_of(files)
         kind = "fno" if m_.startswith("fno") else "spec"
         learned_nl[m_] = (c, t, dev_)
+        if kind == "fno":
+            fno_sizes.append(((2, wd, md), fno_size_row("Finite strain", wd, md, v["val"][0], *v["test"][:2], c, t,
+                                                        m_ == NL["fno_selected"])))
         derived[f"finite strain {m_}{' <- chosen' if m_ == NL[kind + '_selected'] else ''}"] = (
             f"val {100 * v['val'][0]:.2f}, test {100 * v['test'][0]:.2f} +- {100 * v['test'][1]:.2f} %, "
             f"{ms(c['single_query_ms'])} / {ms(c['batched_ms_per_sample'])} ms, {param_mb(c['n_params'], kind):.1f} MB, "
             f"{t:.0f} min {dev_}, break-even {ben(60 * t, c['single_query_ms'])}")
+    rows += [r for _, r in sorted(fno_sizes)]
     # both ends of the size search are listed: the first size tried and the one chosen on validation
     size_ = lambda m_: (lambda x, h_: f"width {x[1]}, {x[2]} modes" if x else
-                        "width 32, 12 modes" if m_.startswith("fno") else f"width {h_[1] if h_ else 256}")(
+                        "width 32, 12 modes" if m_.startswith("fno") else f"width {int(h_[1]) if h_ else 256:,}".replace(",", "{,}"))(
                             re.search(r"wd(\d+)md(\d+)", m_), re.search(r"\|h(\d+)", m_))
     for lab, first, m_ in (("FNO", "fno|rel", NL["fno_selected"]),
-                           ("Spectral, $M{=}64$", "spec|field/global", NL["spec_selected"])):
+                           ("Spectral DeepONet, $M{=}64$", "spec|field/global", NL["spec_selected"])):
         for k in dict.fromkeys((first, m_)):
             c, t, dev_ = learned_nl[k]
             rows.append(f"{lab}, {size_(k)} & {pm(*NL[k]['test'][:2])} & {ms(c['single_query_ms'])} & "
@@ -338,7 +373,7 @@ def main():
             pc = 100 * d_["frac_a_better"]
             rows.append(f"{lab.split()[0]}, against $r={r}$ & ${f_(d_['mean_diff'])}$ [${f_(d_['ci95'][0])}$, ${f_(d_['ci95'][1])}$] & "
                         f"${f_(d_['median_diff'])}$ & ${f_(d_['quantiles']['5'])}$ to ${f_(d_['quantiles']['95'])}$ & "
-                        f"${pc:.{0 if pc >= 1 else 1}f}\\%$ \\\\")
+                        f"${pc:.{0 if pc >= 2 else 1}f}\\%$ \\\\")
     for m_ in ("newton_fem", "pod_galerkin_r32", "pod_deim_r32_m256"):
         derived[f"increments {m_}"] = {n: ms(C[f"{m_}|n0={n}"]) for n in (1, 2, 3, 6)}
     derived["finite-strain corpus s"] = f"{corpus:.0f}"
@@ -369,7 +404,7 @@ def main():
     pair = {"closed form NumPy": (cf["numpy_single_ms"], X["closed_form"]["numpy_single_ms"]),
             "ROM r=32": (rom, {r["rank"]: r for r in X["rom"]}[32]["field_to_field_ms"]),
             "closed form PyTorch": (cf["torch_single_ms"], X["closed_form"]["torch_single_ms"]),
-            **{t: (lrn[t]["single_query_ms"], xl(t)) for t in lrn if any(k.split("|")[0] == t for k in X["learned"])},
+            **{t: ((lrn[t]["reference_layout"] or {"single": lrn[t]["single_query_ms"]})["single"], xl(t)) for t in lrn if any(k.split("|")[0] == t for k in X["learned"])},
             **{f"FEM {r['res'] - 1}": (fem[r["res"] - 1]["amortized_ms"], r["amortized_ms"]) for r in X["fem"]}}
     here, there = (sorted(pair, key=lambda k: pair[k][i]) for i in (0, 1))
     derived["Xeon check"] = (f"same order: {here == there}; Xeon / here "
@@ -377,7 +412,7 @@ def main():
     if here != there:
         derived["Xeon order"], derived["order here"] = there, here
 
-    derived["same cost at 2 threads, Xeon 4 threads"] = {k: f"{h:.3g} / {x:.3g}" for k, (h, x) in pair.items()}
+    derived["cost here at 2 threads / cluster Xeon at 4 threads, FNOs in the reference layout"] = {k: f"{h:.3g} / {x:.3g}" for k, (h, x) in pair.items()}
 
     print("%% ---- rows ----")
     print("\n".join(rows))

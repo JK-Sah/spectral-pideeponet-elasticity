@@ -211,8 +211,9 @@ class NormFNO(nn.Module):
 class _StoredLayoutConv(nn.Module):
     """st.SpectralConv2d for inference: the complex weights are kept in the order
     in which the contraction consumes them, (mode, mode, in, out).  The einsum of
-    the reference implementation reorders them on every call, which for a single
-    query costs as much as the arithmetic."""
+    the reference implementation reorders them on every call, which makes a single
+    query 2.5 times as expensive at width 32 with 12 modes and up to 10 times at
+    width 64 with 19, and is hardly visible in batches."""
 
     def __init__(self, conv):
         super().__init__()
