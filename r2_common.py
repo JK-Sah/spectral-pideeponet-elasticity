@@ -208,6 +208,48 @@ class NormFNO(nn.Module):
         return self.yn.decode(self.net(self.xn.encode(x)))
 
 
+class _StoredLayoutConv(nn.Module):
+    """st.SpectralConv2d for inference: the complex weights are kept in the order
+    in which the contraction consumes them, (mode, mode, in, out).  The einsum of
+    the reference implementation reorders them on every call, which for a single
+    query costs as much as the arithmetic."""
+
+    def __init__(self, conv):
+        super().__init__()
+        self.modes1, self.modes2, self.out = conv.modes1, conv.modes2, conv.w1.shape[1]
+        self.register_buffer("p1", conv.w1.detach().permute(2, 3, 0, 1).contiguous())
+        self.register_buffer("p2", conv.w2.detach().permute(2, 3, 0, 1).contiguous())
+
+    def forward(self, x):
+        B, _, H, W = x.shape
+        m1, m2 = self.modes1, self.modes2
+        xft = torch.fft.rfft2(x).permute(2, 3, 0, 1)
+        out = torch.zeros(B, self.out, H, W // 2 + 1, dtype=torch.cfloat, device=x.device)
+        out[:, :, :m1, :m2] = torch.matmul(xft[:m1, :m2], self.p1).permute(2, 3, 0, 1)
+        out[:, :, -m1:, :m2] = torch.matmul(xft[-m1:, :m2], self.p2).permute(2, 3, 0, 1)
+        return torch.fft.irfft2(out, s=(H, W))
+
+
+def for_inference(model, *x):
+    """The same network with its Fourier layers in the stored layout, and the
+    relative difference of the two outputs on the inputs x, which must be
+    round-off.  A network without Fourier layers is returned unchanged."""
+    if not any(isinstance(m, st.SpectralConv2d) for m in model.modules()):
+        return model, 0.0
+    fast = copy.deepcopy(model)
+    for m in list(fast.modules()):
+        for name, child in list(m.named_children()):
+            if isinstance(child, st.SpectralConv2d):
+                setattr(m, name, _StoredLayoutConv(child))
+    fast.eval()
+    with torch.no_grad():
+        a, b = model(*x), fast(*x)
+    diff = float((a - b).norm() / a.norm())
+    if not diff < 1e-5:
+        raise RuntimeError(f"stored-layout FNO differs from the reference by {diff:.1e}")
+    return fast, diff
+
+
 # -------------------------------------------------------------------- losses
 def rel_l2_loss(pred, true):
     """Mean over the batch of per-sample relative L2 error (Li et al.'s LpLoss)."""

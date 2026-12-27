@@ -227,7 +227,7 @@ def main():
                                             ("nonlinear", "nonlinear.npz"))}
         for v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
             os.environ[v] = str(a.threads)
-        res = WORK / "results" / "timing_sizes"
+        res = WORK / "results" / "timing_all"
         res.mkdir(parents=True, exist_ok=True)
         sh(f"lscpu > {res / 'lscpu.txt'}")
         sh(f"cd {base} && {py} code/r2_timing_sizes.py --out sizes " + " ".join(f"--{b} {p}" for b, p in dat.items()))
@@ -235,9 +235,11 @@ def main():
             for b, script in (("linear", "linear"), ("smooth", "hetero"), ("rough", "hetero"), ("nonlinear", "nonlinear")):
                 extra = f"--data {dat[b]}" if b in dat else ""
                 if b == "nonlinear":
-                    extra += " --n0 2 --ranks 32 48"        # reference rows for the cross-check
+                    extra += " --n0 1 2 3 6 --ranks 4 8 16 24 32 48 64 96 128"
                 sh(f"cd {base} && {py} code/r2_timing_{script}.py --ckpts sizes/ckpts_{b}.json --threads {a.threads} "
-                   f"{extra} --out {res / f'sizes_{b}_pass{r}.json'}")
+                   f"{extra} --out {res / f'timing_{b}_pass{r}.json'}")
+        cpu = next((x.split(":")[1].strip() for x in open("/proc/cpuinfo") if x.startswith("model name")), "?")
+        (res / "machine.json").write_text(json.dumps(dict(cpu=cpu, lscpu=(res / "lscpu.txt").read_text())))
     if a.queue:
         run_queue(a, py, base)
 

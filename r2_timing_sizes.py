@@ -7,8 +7,7 @@ Untrained checkpoints of every model size tried in the second round, one set per
 benchmark, so that r2_timing_{linear,hetero,nonlinear}.py can time them.  The cost
 of a query depends on the architecture and not on the values of the weights
 (denormals are flushed), so the errors those scripts print for these files mean
-nothing.  The sizes timed earlier from trained checkpoints are included: their
-costs must agree with results_revision/r2/timing/merged/.
+nothing.
 
     python r2_timing_sizes.py --smooth hetero_smooth.npz --rough hetero_rough.npz \\
                               --nonlinear nonlinear.npz --out sizes/
@@ -27,12 +26,16 @@ from cmame_extended_study import PhysicsConfig, build_modes
 FNO = lambda w, m: dict(model="fno", fno_width=w, fno_modes=m)
 SIZES = dict(
     linear={"plain_M16": dict(model="plain", trunk=16), "plain_M16_h512": dict(model="plain", trunk=16, hidden=512),
+            "plain_M64": dict(model="plain", trunk=64),
             "fno": FNO(32, 12), "fno_matched": FNO(9, 14)},
     smooth={"fno": FNO(32, 12), "fno_w64m12": FNO(64, 12), "fno_w64m16": FNO(64, 16),
+            "spec_M16": dict(model="spec", trunk=16), "spec_M64": dict(model="spec", trunk=64),
+            "spec_M100": dict(model="spec", trunk=100), "anchored_M16": dict(model="anchored", trunk=16),
             "spec_M32": dict(model="spec", trunk=32), "spec_M32_h512": dict(model="spec", trunk=32, hidden=512),
             "cnn_M32": dict(model="cnn", trunk=32), "cnn_M32_h512": dict(model="cnn", trunk=32, hidden=512)},
     rough={"fno": FNO(32, 12), "fno_w32m16": FNO(32, 16), "fno_w32m19": FNO(32, 19), "fno_w64m12": FNO(64, 12),
            "fno_w64m16": FNO(64, 16), "fno_w64m19": FNO(64, 19),
+           "spec_M100": dict(model="spec", trunk=100, hidden=256),
            "spec_M64": dict(model="spec", trunk=64, hidden=256), "spec_M64_h512": dict(model="spec", trunk=64, hidden=512),
            "cnn_M64": dict(model="cnn", trunk=64, hidden=256), "cnn_M64_h512": dict(model="cnn", trunk=64, hidden=512)},
     nonlinear={"fno": FNO(32, 12), "fno_w64m12": FNO(64, 12), "fno_w64m16": FNO(64, 16),
