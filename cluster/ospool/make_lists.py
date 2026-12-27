@@ -37,7 +37,8 @@ FOLDER = {"r2_linear": "linear", "r2w2_linear": "linear", "r2w3_linear": "linear
           "r2_hetero": "hetero", "r2w2_hetero": "hetero", "r2w3_hetero": "hetero", "r2w7_hetero": "hetero",
           "r2_nonlinear": "nonlinear", "r2w2_nonlinear": "nonlinear", "r2w3_nonlinear": "nonlinear",
           "r2w4_forcing": "forcing", "r2w8_forcing": "forcing", "r2w9_forcing": "forcing", "r2w4_nusweep": "nusweep", "r2w6_nusweep": "nusweep", "r2w4_ood": "ood",
-          "r2w4_nsize": "nsize", "r2w7_nsize": "nsize", "r2w10_nsize": "nsize", "r2w10_hetero": "hetero", "r2w11_hetero": "hetero", "r2w11_nonlinear": "nonlinear", "r2w5_r1mech": "r1mech"}
+          "r2w4_nsize": "nsize", "r2w7_nsize": "nsize", "r2w10_nsize": "nsize", "r2w10_hetero": "hetero", "r2w11_hetero": "hetero", "r2w11_nonlinear": "nonlinear", "r2w12_hetero": "hetero",
+          "r2w12_nonlinear": "nonlinear", "r2w12_linear": "linear", "r2w5_r1mech": "r1mech"}
 GPU_MODELS = {"fno"}
 
 # retraining for timing: (bench, key in the timing tables, script, model loss M w lr seed, extra)

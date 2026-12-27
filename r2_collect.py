@@ -78,7 +78,8 @@ def linear(d):
     for r in runs:
         a = r["args"]
         key = (f"{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}"
-               + (f"|wd{a['fno_width']}md{a['fno_modes']}" if a["model"] == "fno" else ""))
+               + (f"|wd{a['fno_width']}md{a['fno_modes']}" if a["model"] == "fno" else
+                  "" if a["hidden"] == 192 else f"|h{a['hidden']}"))
         if a["model"] == "anchored" and float(a["lr"]) != 1e-3:
             lrs[f"anchored|lr{a['lr']}|M{a['trunk']}"].append(r); continue
         g[key][a["w_pde"]].append(r)
@@ -100,7 +101,9 @@ def linear(d):
     abl = {}
     for cfg, s in sel.items():
         if cfg.startswith("plain|"):
-            _, loss, M = cfg.split("|")
+            _, loss, M, *wide = cfg.split("|")
+            if wide:
+                continue
             abl.setdefault(M, {})[loss] = dict(no_residual=s["test_by_w"].get("0.0"),
                                                residual_selected=s["test_mean"], w_star=s["w_star"])
     return dict(selection=sel, best=best_loss(sel), ablation_plain=abl, anchored_lr=anch, n_runs=len(runs))
@@ -154,7 +157,8 @@ def hetero(d):
     g = defaultdict(lambda: defaultdict(list))
     for r in runs:
         a = r["args"]; field = "rough" if "rough" in a["data"] else "smooth"
-        key = (f"{field}|{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}|P{a['cos_modes']}" if a["model"] != "fno"
+        wide = "" if a["hidden"] == (256 if field == "rough" else 192) else f"|h{a['hidden']}"
+        key = (f"{field}|{a['model']}|{a['loss']}{nrm(a)}|M{a['trunk']}|P{a['cos_modes']}{wide}" if a["model"] != "fno"
                else f"{field}|fno" + ("" if (a["fno_width"], a["fno_modes"]) == (32, 12)
                                       else f"|wd{a['fno_width']}md{a['fno_modes']}"))
         g[key][a["w_pde"]].append(r)

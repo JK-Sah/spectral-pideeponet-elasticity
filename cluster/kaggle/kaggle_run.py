@@ -187,6 +187,7 @@ def main():
                                                 "to split a queue between sessions")
     ap.add_argument("--gen", nargs="*", help="regenerate forcing families (bumps, patch)")
     ap.add_argument("--timing", help="time one benchmark: linear, smooth, rough or nonlinear")
+    ap.add_argument("--sizes", action="store_true", help="time every model size on all benchmarks (--reps passes)")
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--threads", type=int, default=2,
                     help="threads for --timing: the physical cores (a Kaggle CPU session has 4 vCPUs on 2 cores, "
@@ -221,6 +222,22 @@ def main():
         for r in range(1, a.reps + 1):
             out = WORK / "results" / "timing" / f"timing_{b}_kaggle_{int(time.time())}.json"
             sh(f"cd {base} && {py} code/{script} --ckpts ckpts_{b}.json --threads {a.threads} {extra} --out {out}")
+    if a.sizes:                          # every model size, untrained, in interleaved passes over the benchmarks
+        dat = {b: find_data(f) for b, f in (("smooth", "hetero_smooth.npz"), ("rough", "hetero_rough.npz"),
+                                            ("nonlinear", "nonlinear.npz"))}
+        for v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+            os.environ[v] = str(a.threads)
+        res = WORK / "results" / "timing_sizes"
+        res.mkdir(parents=True, exist_ok=True)
+        sh(f"lscpu > {res / 'lscpu.txt'}")
+        sh(f"cd {base} && {py} code/r2_timing_sizes.py --out sizes " + " ".join(f"--{b} {p}" for b, p in dat.items()))
+        for r in range(1, a.reps + 1):
+            for b, script in (("linear", "linear"), ("smooth", "hetero"), ("rough", "hetero"), ("nonlinear", "nonlinear")):
+                extra = f"--data {dat[b]}" if b in dat else ""
+                if b == "nonlinear":
+                    extra += " --n0 2 --ranks 32 48"        # reference rows for the cross-check
+                sh(f"cd {base} && {py} code/r2_timing_{script}.py --ckpts sizes/ckpts_{b}.json --threads {a.threads} "
+                   f"{extra} --out {res / f'sizes_{b}_pass{r}.json'}")
     if a.queue:
         run_queue(a, py, base)
 

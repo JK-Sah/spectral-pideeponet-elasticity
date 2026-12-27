@@ -1,39 +1,33 @@
-rough_fnoW64m19_w1_s42 r2_hetero.py fno rel 16 1 1e-3 42 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW64m19_w1_s43 r2_hetero.py fno rel 16 1 1e-3 43 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW64m19_w1_s44 r2_hetero.py fno rel 16 1 1e-3 44 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW32m16_w1_s42 r2_hetero.py fno rel 16 1 1e-3 42 --data hetero_rough.npz --fno_width 32 --fno_modes 16
-rough_fnoW32m16_w1_s43 r2_hetero.py fno rel 16 1 1e-3 43 --data hetero_rough.npz --fno_width 32 --fno_modes 16
-rough_fnoW32m16_w1_s44 r2_hetero.py fno rel 16 1 1e-3 44 --data hetero_rough.npz --fno_width 32 --fno_modes 16
-rough_fnoW32m19_w1_s42 r2_hetero.py fno rel 16 1 1e-3 42 --data hetero_rough.npz --fno_width 32 --fno_modes 19
-rough_fnoW32m19_w1_s43 r2_hetero.py fno rel 16 1 1e-3 43 --data hetero_rough.npz --fno_width 32 --fno_modes 19
-rough_fnoW32m19_w1_s44 r2_hetero.py fno rel 16 1 1e-3 44 --data hetero_rough.npz --fno_width 32 --fno_modes 19
-rough_fnoW64m16_w1e-1_s42 r2_hetero.py fno rel 16 0.1 1e-3 42 --data hetero_rough.npz --fno_width 64 --fno_modes 16
-rough_fnoW64m16_w1e-1_s43 r2_hetero.py fno rel 16 0.1 1e-3 43 --data hetero_rough.npz --fno_width 64 --fno_modes 16
-rough_fnoW64m16_w1e-1_s44 r2_hetero.py fno rel 16 0.1 1e-3 44 --data hetero_rough.npz --fno_width 64 --fno_modes 16
-rough_fnoW64m16_w3_s42 r2_hetero.py fno rel 16 3 1e-3 42 --data hetero_rough.npz --fno_width 64 --fno_modes 16
-rough_fnoW64m16_w3_s43 r2_hetero.py fno rel 16 3 1e-3 43 --data hetero_rough.npz --fno_width 64 --fno_modes 16
-rough_fnoW64m16_w3_s44 r2_hetero.py fno rel 16 3 1e-3 44 --data hetero_rough.npz --fno_width 64 --fno_modes 16
-rough_fnoW64m19_w1e-1_s42 r2_hetero.py fno rel 16 0.1 1e-3 42 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW64m19_w1e-1_s43 r2_hetero.py fno rel 16 0.1 1e-3 43 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW64m19_w1e-1_s44 r2_hetero.py fno rel 16 0.1 1e-3 44 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW64m19_w3_s42 r2_hetero.py fno rel 16 3 1e-3 42 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW64m19_w3_s43 r2_hetero.py fno rel 16 3 1e-3 43 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-rough_fnoW64m19_w3_s44 r2_hetero.py fno rel 16 3 1e-3 44 --data hetero_rough.npz --fno_width 64 --fno_modes 19
-smooth_fnoW64m16_w10_s42 r2_hetero.py fno rel 16 10 1e-3 42 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
-smooth_fnoW64m16_w10_s43 r2_hetero.py fno rel 16 10 1e-3 43 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
-smooth_fnoW64m16_w10_s44 r2_hetero.py fno rel 16 10 1e-3 44 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
-smooth_fnoW64m16_w100_s42 r2_hetero.py fno rel 16 100 1e-3 42 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
-smooth_fnoW64m16_w100_s43 r2_hetero.py fno rel 16 100 1e-3 43 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
-smooth_fnoW64m16_w100_s44 r2_hetero.py fno rel 16 100 1e-3 44 --data hetero_smooth.npz --fno_width 64 --fno_modes 16
-nl_specFG_M100_s111 r2_nonlinear.py spec field 100 0 1e-3 111 --data nonlinear.npz --norm global
-nl_specFG_M100_s222 r2_nonlinear.py spec field 100 0 1e-3 222 --data nonlinear.npz --norm global
-nl_specFG_M100_s333 r2_nonlinear.py spec field 100 0 1e-3 333 --data nonlinear.npz --norm global
-nl_specFG_M64h512_s111 r2_nonlinear.py spec field 64 0 1e-3 111 --data nonlinear.npz --norm global --hidden 512
-nl_specFG_M64h512_s222 r2_nonlinear.py spec field 64 0 1e-3 222 --data nonlinear.npz --norm global --hidden 512
-nl_specFG_M64h512_s333 r2_nonlinear.py spec field 64 0 1e-3 333 --data nonlinear.npz --norm global --hidden 512
-nl_fnoW64m12_s111 r2_nonlinear.py fno rel 64 0 1e-3 111 --data nonlinear.npz --fno_width 64 --fno_modes 12
-nl_fnoW64m12_s222 r2_nonlinear.py fno rel 64 0 1e-3 222 --data nonlinear.npz --fno_width 64 --fno_modes 12
-nl_fnoW64m12_s333 r2_nonlinear.py fno rel 64 0 1e-3 333 --data nonlinear.npz --fno_width 64 --fno_modes 12
-nl_fnoW64m16_s111 r2_nonlinear.py fno rel 64 0 1e-3 111 --data nonlinear.npz --fno_width 64 --fno_modes 16
-nl_fnoW64m16_s222 r2_nonlinear.py fno rel 64 0 1e-3 222 --data nonlinear.npz --fno_width 64 --fno_modes 16
-nl_fnoW64m16_s333 r2_nonlinear.py fno rel 64 0 1e-3 333 --data nonlinear.npz --fno_width 64 --fno_modes 16
+smooth_specFN_M32h512_P16_w0_s42 r2_hetero.py spec field 32 0 1e-3 42 --data hetero_smooth.npz --norm none --hidden 512
+smooth_specFN_M32h512_P16_w0_s43 r2_hetero.py spec field 32 0 1e-3 43 --data hetero_smooth.npz --norm none --hidden 512
+smooth_specFN_M32h512_P16_w0_s44 r2_hetero.py spec field 32 0 1e-3 44 --data hetero_smooth.npz --norm none --hidden 512
+smooth_specFN_M32h512_P16_w1e-2_s42 r2_hetero.py spec field 32 0.01 1e-3 42 --data hetero_smooth.npz --norm none --hidden 512
+smooth_specFN_M32h512_P16_w1e-2_s43 r2_hetero.py spec field 32 0.01 1e-3 43 --data hetero_smooth.npz --norm none --hidden 512
+smooth_specFN_M32h512_P16_w1e-2_s44 r2_hetero.py spec field 32 0.01 1e-3 44 --data hetero_smooth.npz --norm none --hidden 512
+smooth_cnnFN_M32h512_P16_w0_s42 r2_hetero.py cnn field 32 0 1e-3 42 --data hetero_smooth.npz --norm none --hidden 512
+smooth_cnnFN_M32h512_P16_w0_s43 r2_hetero.py cnn field 32 0 1e-3 43 --data hetero_smooth.npz --norm none --hidden 512
+smooth_cnnFN_M32h512_P16_w0_s44 r2_hetero.py cnn field 32 0 1e-3 44 --data hetero_smooth.npz --norm none --hidden 512
+smooth_cnnFN_M32h512_P16_w1e-2_s42 r2_hetero.py cnn field 32 0.01 1e-3 42 --data hetero_smooth.npz --norm none --hidden 512
+smooth_cnnFN_M32h512_P16_w1e-2_s43 r2_hetero.py cnn field 32 0.01 1e-3 43 --data hetero_smooth.npz --norm none --hidden 512
+smooth_cnnFN_M32h512_P16_w1e-2_s44 r2_hetero.py cnn field 32 0.01 1e-3 44 --data hetero_smooth.npz --norm none --hidden 512
+rough_specFN_M64h512_P16_w0_s42 r2_hetero.py spec field 64 0 1e-3 42 --data hetero_rough.npz --norm none --hidden 512
+rough_specFN_M64h512_P16_w0_s43 r2_hetero.py spec field 64 0 1e-3 43 --data hetero_rough.npz --norm none --hidden 512
+rough_specFN_M64h512_P16_w0_s44 r2_hetero.py spec field 64 0 1e-3 44 --data hetero_rough.npz --norm none --hidden 512
+rough_specFN_M64h512_P16_w1e-2_s42 r2_hetero.py spec field 64 0.01 1e-3 42 --data hetero_rough.npz --norm none --hidden 512
+rough_specFN_M64h512_P16_w1e-2_s43 r2_hetero.py spec field 64 0.01 1e-3 43 --data hetero_rough.npz --norm none --hidden 512
+rough_specFN_M64h512_P16_w1e-2_s44 r2_hetero.py spec field 64 0.01 1e-3 44 --data hetero_rough.npz --norm none --hidden 512
+rough_cnnFN_M64h512_P16_w0_s42 r2_hetero.py cnn field 64 0 1e-3 42 --data hetero_rough.npz --norm none --hidden 512
+rough_cnnFN_M64h512_P16_w0_s43 r2_hetero.py cnn field 64 0 1e-3 43 --data hetero_rough.npz --norm none --hidden 512
+rough_cnnFN_M64h512_P16_w0_s44 r2_hetero.py cnn field 64 0 1e-3 44 --data hetero_rough.npz --norm none --hidden 512
+rough_cnnFN_M64h512_P16_w1e-2_s42 r2_hetero.py cnn field 64 0.01 1e-3 42 --data hetero_rough.npz --norm none --hidden 512
+rough_cnnFN_M64h512_P16_w1e-2_s43 r2_hetero.py cnn field 64 0.01 1e-3 43 --data hetero_rough.npz --norm none --hidden 512
+rough_cnnFN_M64h512_P16_w1e-2_s44 r2_hetero.py cnn field 64 0.01 1e-3 44 --data hetero_rough.npz --norm none --hidden 512
+plain_fieldN_M16h512_w0_s42 r2_linear.py plain field 16 0 1e-3 42 --norm none --hidden 512
+plain_fieldN_M16h512_w0_s43 r2_linear.py plain field 16 0 1e-3 43 --norm none --hidden 512
+plain_fieldN_M16h512_w0_s44 r2_linear.py plain field 16 0 1e-3 44 --norm none --hidden 512
+plain_fieldN_M16h512_w1e-2_s42 r2_linear.py plain field 16 0.01 1e-3 42 --norm none --hidden 512
+plain_fieldN_M16h512_w1e-2_s43 r2_linear.py plain field 16 0.01 1e-3 43 --norm none --hidden 512
+plain_fieldN_M16h512_w1e-2_s44 r2_linear.py plain field 16 0.01 1e-3 44 --norm none --hidden 512
+nl_specFG_M64h1024_s111 r2_nonlinear.py spec field 64 0 1e-3 111 --data nonlinear.npz --norm global --hidden 1024
+nl_specFG_M64h1024_s222 r2_nonlinear.py spec field 64 0 1e-3 222 --data nonlinear.npz --norm global --hidden 1024
+nl_specFG_M64h1024_s333 r2_nonlinear.py spec field 64 0 1e-3 333 --data nonlinear.npz --norm global --hidden 1024
