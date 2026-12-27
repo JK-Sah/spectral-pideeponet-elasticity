@@ -21,7 +21,7 @@ Turn the R2 run files into the numbers the revised paper and letter quote.
 
     python r2_collect.py --runs results_revision/r2 --out results_revision/r2/summary.json
 """
-import argparse, json, glob
+import argparse, json, glob, re
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
@@ -106,7 +106,7 @@ def linear(d):
                 continue
             abl.setdefault(M, {})[loss] = dict(no_residual=s["test_by_w"].get("0.0"),
                                                residual_selected=s["test_mean"], w_star=s["w_star"])
-    return dict(selection=sel, best=best_loss(sel), ablation_plain=abl, anchored_lr=anch, n_runs=len(runs))
+    return dict(selection=sel, best=best_loss(sel), size=best_size(sel), ablation_plain=abl, anchored_lr=anch, n_runs=len(runs))
 
 
 def side(d, folder, prefix):
@@ -129,6 +129,17 @@ def side(d, folder, prefix):
             s[k] = ms([r["test"].get(k) for r in rs])[0]
         s["epoch0_selected"] = sum(r["selected_epoch"] == 0 for r in rs)
     return dict(selection=sel, best=best_loss(sel), closed_form=cf, n_runs=len(runs))
+
+
+def best_size(sel):
+    """Treat the network size as a hyperparameter too: among configurations that
+    differ only in FNO width and modes or in branch width, keep the lowest
+    validation error, each at its own selected residual weight.
+    Returns {configuration at the first size tried: configuration chosen}."""
+    groups = defaultdict(list)
+    for cfg in sel:
+        groups[re.sub(r"\|(wd\d+md\d+|h\d+)$", "", cfg)].append(cfg)
+    return {b: min(c, key=lambda k: sel[k]["val_star"]) for b, c in groups.items() if len(c) > 1}
 
 
 def best_loss(sel):
@@ -172,7 +183,7 @@ def hetero(d):
         for k in ("rel_l2_strain", "rel_l2_stress", "rel_energy", "residual_mse"):
             s[k] = ms([r["test"].get(k) for r in rs])[0]
         s["n_params"] = rs[0].get("n_params")
-    return dict(selection=sel, best=best_loss(sel), n_runs=len(runs))
+    return dict(selection=sel, best=best_loss(sel), size=best_size(sel), n_runs=len(runs))
 
 
 def paired(e_a, e_b, n_boot=10000, seed=0):
@@ -205,6 +216,9 @@ def nonlinear(d):
     spec = [k for k in by if k.startswith("spec|")]
     if spec:
         out["spec_selected"] = min(spec, key=lambda k: out[k]["val"][0])
+    fno = [k for k in by if k.startswith("fno|")]
+    if fno:                                  # and so is the size of either model
+        out["fno_selected"] = min(fno, key=lambda k: out[k]["val"][0])
 
     def rank_rows(rows):
         return [dict(r=x["r"], val=x["val"]["err_mean"], test=x["test"]["err_mean"],

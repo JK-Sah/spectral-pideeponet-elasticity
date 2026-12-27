@@ -32,6 +32,7 @@ import matplotlib.pyplot as plt
 import torch
 
 from cmame_extended_study import PhysicsConfig, fd_strain_stress
+from r2_timing_tables import timing_name
 
 RES = Path("results_revision")
 R2 = RES / "r2"
@@ -260,6 +261,27 @@ LEARNED_HET = {"smooth": (("fno", "smooth|fno", "P", C_FNO, "FNO"),
                          ("cnn_M64", "rough|cnn|field/none|M64|P16", "s", C_SPEC, "Spectral, conv. encoder"))}
 
 
+def with_sizes(families, chosen):
+    """Insert the size chosen on validation after the first size tried, where they differ."""
+    out = []
+    for prefix, key, mk, col, name in families:
+        out.append((prefix, key, mk, col, name, None))
+        if chosen.get(key, key) != key:
+            out.append((timing_name(chosen[key]), chosen[key], mk, col, None, prefix))
+    return out
+
+
+def draw_learned(ax, T, rows, err):
+    """One marker per network size; a line joins the sizes of one architecture."""
+    pos = {}
+    for prefix, key, mk, col, name, first in rows:
+        pos[prefix] = median_single(T, prefix), err(key)
+        if first:
+            ax.plot(*zip(pos[first], pos[prefix]), ":", color=col, lw=1.0)
+            lbl(ax, *pos[prefix], "chosen size", dx=6, dy=-3)
+        ax.plot(*pos[prefix], mk, ms=8, color=col, label=name, mfc="white" if mk == "s" else col, ls="none")
+
+
 def het_timing(field):
     return json.loads((TIM / f"{field}.json").read_text())
 
@@ -326,9 +348,7 @@ def fig_crossover():
         ax.plot([x["field_to_field_ms"] for x in fem], fy, "-o", color=INK, label="Q4 FEM per query (mesh)")
         for x, y in zip(fem, fy):
             lbl(ax, x["field_to_field_ms"], y, f"{x['nodes'] - 1}$\\times${x['nodes'] - 1}", dx=-5, dy=-10, ha="right")
-        for prefix, key, mk, col, name in LEARNED_HET[field]:
-            ax.plot([median_single(T, prefix)], [HET[key]["test_mean"]], mk, ms=8, color=col, label=name,
-                    mfc="white" if mk == "s" else col)
+        draw_learned(ax, T, with_sizes(LEARNED_HET[field], S["hetero"]["size"]), lambda k: HET[k]["test_mean"])
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("Single-query cost (ms)"); ax.set_title(title)
         ax.legend(fontsize=6.8, framealpha=0.95, loc="lower left")
     axs[0].set_ylabel(r"Displacement relative $L^2$ error")
@@ -356,9 +376,9 @@ def fig_nonlinear():
     ax.annotate(f"Newton-FEM reference, 3 increments ({newton:.0f} ms)", xy=(newton, 0.5),
                 xycoords=("data", "axes fraction"), rotation=90, fontsize=7.2, color=INK,
                 ha="right", va="center", xytext=(-3, 0), textcoords="offset points")
-    for prefix, key, mk, col, name in (("fno", "fno|rel", "P", C_FNO, "FNO"),
-                                       ("spec", NL["spec_selected"], "D", C_SPEC, "Spectral DeepONet, $M$=64")):
-        ax.plot([median_single(T, prefix)], [NL[key]["test"][0]], mk, ms=8, color=col, label=name)
+    fam = (("fno", "fno|rel", "P", C_FNO, "FNO"), ("spec", "spec|field/global", "D", C_SPEC, "Spectral DeepONet, $M$=64"))
+    draw_learned(ax, T, with_sizes(fam, {"fno|rel": NL["fno_selected"], "spec|field/global": NL["spec_selected"]}),
+                 lambda k: NL[k]["test"][0])
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Single-query cost (ms)"); ax.set_ylabel(r"Displacement relative $L^2$ error")
     ax.set_title("Finite-strain hyperelasticity: error against single-query cost")

@@ -1748,6 +1748,9 @@
     }
    }
   },
+  "size": {
+   "fno|rel|M16": "fno|rel|M16|wd32md12"
+  },
   "ablation_plain": {
    "M16": {
     "coef_std": {
@@ -5941,6 +5944,10 @@
     }
    }
   },
+  "size": {
+   "rough|fno": "rough|fno|wd64md19",
+   "smooth|fno": "smooth|fno"
+  },
   "n_runs": 432
  },
  "nonlinear": {
@@ -6197,6 +6204,7 @@
    ]
   },
   "spec_selected": "spec|field/global|M64|h512",
+  "fno_selected": "fno|rel|wd64md16",
   "classical": {
    "n_snapshots": 1590,
    "pod_energy": [

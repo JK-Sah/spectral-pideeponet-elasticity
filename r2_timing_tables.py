@@ -7,8 +7,9 @@ Merge the interleaved timing passes and print the LaTeX rows and derived
 figures that quote a cost, so that no timing is typed by hand.
 
 Input : results_revision/r2/timing/timing_<bench>_kaggle_*.json (three passes of
-        r2_timing_{linear,hetero,nonlinear}.py), summary.json, and the training
-        minutes of the selected runs.
+        r2_timing_{linear,hetero,nonlinear}.py), sizes_<bench>_pass*.json (three
+        later passes over every network size, r2_timing_sizes.py), summary.json,
+        and the training minutes of the selected runs.
 Output: results_revision/r2/timing/merged/<bench>.json, the element-wise median
         over the passes in the layout of a single pass (read by r2_figures.py),
         with the spread of the passes under "passes".
@@ -18,6 +19,7 @@ Output: results_revision/r2/timing/merged/<bench>.json, the element-wise median
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -77,6 +79,58 @@ def merge(bench):
     return m, dev
 
 
+def add_sizes(bench, m, dev):
+    """Add the network sizes timed in the later passes to the merged costs of a
+    benchmark, and return later / earlier cost of everything timed in both."""
+    files = sorted(TIM.glob(f"sizes_{bench}_pass*.json"))
+    if len(files) != 3:
+        raise SystemExit(f"{bench}: expected three passes over the sizes, found {len(files)}")
+    D = [json.loads(p.read_text()) for p in files]
+    s = median_tree([{k: v for k, v in d["learned"].items()} for d in D])
+    for rows in zip(*(list(costs(d["learned"])) for d in D)):
+        if rows[0][0].split("/")[1] not in m["learned"]:
+            v = np.array([r[1] for r in rows])
+            dev[f"{bench}/learned{rows[0][0]}"] = (float(np.median(v)), float(np.abs(v / np.median(v) - 1).max()))
+    old = dict(costs(m))
+    both = [dict(costs(d)) for d in D]
+    ratio = {k: float(np.median([b[k] for b in both]) / v) for k, v in old.items() if all(k in b for b in both)}
+    for k, v in s.items():
+        if k not in m["learned"]:
+            m["learned"][k] = dict(v, rel_err=None, untrained=True)     # the cost only: these weights are random
+    m["sizes"] = dict(files=[p.name for p in files], ratio_to_earlier_passes=ratio)
+    (TIM / "merged" / f"{bench}.json").write_text(json.dumps(m, indent=1))
+    return ratio
+
+
+def timing_name(cfg):
+    """Name of a configuration of summary.json in the timing files."""
+    part = cfg.split("|")
+    size = [x for x in part if re.fullmatch(r"wd\d+md\d+", x)]
+    wide = [x for x in part if re.fullmatch(r"h\d+", x)]
+    if "fno" in part:
+        return "fno" if not size or size[0] == "wd32md12" else "fno_" + size[0].replace("wd", "w").replace("md", "m")
+    kind = next(x for x in part if x in ("spec", "cnn", "plain", "anchored"))
+    trunk = next((x for x in part if re.fullmatch(r"M\d+", x)), "")
+    if part[0] == "spec":                                # finite strain: one trunk size was timed, M = 64
+        return "spec" + (f"_{wide[0]}" if wide and wide[0] != "h256" else "")
+    return f"{kind}_{trunk}" + (f"_{wide[0]}" if wide else "")
+
+
+def pm(mean, std, d=4):
+    return f"${mean:.{d}f}\\pm{std:.{d}f}$"
+
+
+def minutes_of(files):
+    """Median training time of the listed runs (names without folder), and the device."""
+    rs = [json.loads(p.read_text()) for f in files for p in R2.glob(f"*/{Path(f).name}")]
+    if len(rs) != 3:
+        raise SystemExit(f"{files}: {len(rs)} runs")
+    dev = {"GPU" if "cuda" in str(r["args"].get("device")) else "CPU" for r in rs}
+    if len(dev) != 1:
+        raise SystemExit(f"{files}: trained on {dev}")
+    return float(np.median([r["minutes"] for r in rs])), dev.pop()
+
+
 def minutes(pattern):
     """Training time of one configuration, median over its three seeds."""
     v = [json.loads(p.read_text())["minutes"] for p in sorted(R2.glob(pattern))]
@@ -109,7 +163,7 @@ def param_mb(n_params, kind):
     if kind == "fno":
         from r2_common import FNO2dRef
         for ch in (2, 3):
-            for md, w in ((12, 32), (14, 9)):
+            for md, w in ((12, 32), (14, 9), (16, 32), (19, 32), (12, 64), (16, 64), (19, 64)):
                 m = FNO2dRef(ch, 2, modes=md, width=w, n_layers=4, padding=9)
                 if sum(p.numel() for p in m.parameters()) == n_params:
                     return sum(p.numel() * p.element_size() for p in m.parameters()) / 1e6
@@ -121,9 +175,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    M, dev = {}, {}
+    M, dev, again = {}, {}, {}
+    S = json.loads((R2 / "summary.json").read_text())
     for b in BENCH:
         M[b], d = merge(b)
+        again.update({f"{b}{k}": v for k, v in add_sizes(b, M[b], d).items()})
         dev.update(d)
     rows, derived = [], {}
 
@@ -191,19 +247,41 @@ def main():
         rows.append(f"Q4 FEM (${n}\\times{n}$, per query) & {e} & --- & {ms(f28[n])} & --- & --- & --- & "
                     f"{'---' if n == 14 else 'reference'} \\\\")
     H = {k.split("|")[0]: v for k, v in T["learned"].items()}
-    for lab, err, fl, tag, pat, dev_ in (
-            ("FNO ($w_\\mathrm{PDE}=30$)       ", "$0.0434\\pm0.0011$", "---", "fno", "smooth_fno_w30_s4*", "GPU"),
-            ("FNO ($w_\\mathrm{PDE}=0$)        ", "$0.0688\\pm0.0019$", "---", "fno", "smooth_fno_w0_s4*", "GPU"),
-            ("Spectral, conv.\\ encoder ($M{=}32$, 0)", "$0.0945\\pm0.0007$", "0.033", "cnn_M32", "smooth_cnnFN_M32_w0_s4*", "CPU"),
-            ("Spectral ($M{=}16$, 0)          ", "$0.162\\pm0.001$", "0.120", "spec_M16", "smooth_specFN_M16_P16_w0_s4*", "CPU"),
-            ("Spectral ($M{=}32$, $10^{-2}$)  ", "$0.108\\pm0.001$", "0.033", "spec_M32", "smooth_specFN_M32_P16_w1e-2_s4*", "CPU"),
-            ("Spectral ($M{=}64$, $10^{-2}$)  ", "$0.108\\pm0.002$", "0.0074", "spec_M64", "smooth_specFN_M64_P16_w1e-2_s4*", "CPU"),
-            ("Spectral ($M{=}100$, 0)         ", "$0.108\\pm0.001$", "0.0039", "spec_M100", "smooth_specFN_M100_P16_w0_s4*", "CPU"),
-            ("Spectral, anchored ($M{=}16$, 0)", "$0.169\\pm0.001$", "0.120", "anchored_M16", "smooth_anchoredFN_M16_P16_w0_s4*", "CPU")):
-        v, t = H[tag], minutes(f"hetero/{pat}.json")
-        rows.append(f"{lab} & {err} & {fl} & {ms(v['single_query_ms'])} & {ms(v['batched_ms_per_sample'])} & "
-                    f"{param_mb(v['n_params'], 'fno' if tag == 'fno' else 'spec'):.2f} & {t:.0f}\\,min {dev_} & "
-                    f"{beh(60 * t, v['single_query_ms'])} \\\\")
+    sel, chosen = S["hetero"]["selection"], S["hetero"]["size"]
+    wlab = lambda w: "0" if w == 0 else f"$10^{{{int(np.log10(w))}}}$" if np.log10(w) % 1 == 0 else f"{w:g}"
+    for lab, cfg, w, fl, d in (
+            ("FNO", "smooth|fno", None, "---", 4),
+            ("FNO", "smooth|fno", 0.0, "---", 4),
+            ("Spectral, conv.\\ encoder ($M{=}32$", "smooth|cnn|field/none|M32|P16", None, "0.033", 4),
+            ("Spectral ($M{=}16$", "smooth|spec|field/none|M16|P16", None, "0.120", 3),
+            ("Spectral ($M{=}32$", "smooth|spec|field/none|M32|P16", None, "0.033", 3),
+            ("Spectral ($M{=}64$", "smooth|spec|field/none|M64|P16", None, "0.0074", 3),
+            ("Spectral ($M{=}100$", "smooth|spec|field/none|M100|P16", None, "0.0039", 3),
+            ("Spectral, anchored ($M{=}16$", "smooth|anchored|field/none|M16|P16", None, "0.120", 3)):
+        cfg = chosen.get(cfg, cfg)
+        s = sel[cfg]
+        w = s["w_star"] if w is None else w
+        files = s["files_by_w"][str(w)]
+        e = [json.loads((R2 / "hetero" / Path(f).name).read_text())["test"]["rel_l2_u"] for f in files]
+        v = H[timing_name(cfg)]
+        t, dev_ = minutes_of(files)
+        lab = (f"FNO ($w_\\mathrm{{PDE}}={w:g}$)" if lab == "FNO" else
+               lab + (", width " + cfg.rsplit("|h", 1)[1] if "|h" in cfg else "") + f", {wlab(w)})")
+        rows.append(f"{lab} & {pm(np.mean(e), np.std(e), d)} & {fl} & {ms(v['single_query_ms'])} & "
+                    f"{ms(v['batched_ms_per_sample'])} & {param_mb(v['n_params'], 'fno' if 'fno' in cfg else 'spec'):.2f} & "
+                    f"{t:.0f}\\,min {dev_} & {beh(60 * t, v['single_query_ms'])} \\\\")
+    # every size tried, both modulus fields and finite strain: error, cost, storage, training
+    for cfg, s in sel.items():
+        name = timing_name(cfg)
+        base = re.sub(r"\|(wd\d+md\d+|h\d+)$", "", cfg)
+        T_ = {k.split("|")[0]: v for k, v in M[cfg.split("|")[0]]["learned"].items()}
+        if base in chosen and name in T_:
+            v = T_[name]
+            t, dev_ = minutes_of(s["files"])
+            derived[f"size {cfg}{' <- chosen' if chosen[base] == cfg else ''}"] = (
+                f"w {s['w_star']:g}, val {100 * s['val_star']:.2f}, test {100 * s['test_mean']:.2f} +- {100 * s['test_std']:.2f} %, "
+                f"{ms(v['single_query_ms'])} / {ms(v['batched_ms_per_sample'])} ms, "
+                f"{param_mb(v['n_params'], 'fno' if 'fno' in cfg else 'spec'):.1f} MB, {t:.0f} min {dev_}")
 
     # ------------------------------------------------------ finite strain
     C = {k: v["median_ms"] for k, v in M["nonlinear"]["classical"].items()}
@@ -217,20 +295,60 @@ def main():
         rows.append(f"{lab:29s} & {e} & {ms(q)} & --- & 0.9\\,s (POD) & {ben(OFF_ROM_NL_S, q)} \\\\")
     q = C["pod_deim_r32_m256|n0=2"]
     rows.append(f"POD--DEIM ($r{{=}}32$, $m{{=}}256$) & 0.0384 (5 diverged) & {ms(q)} & --- & 7.1\\,s & {ben(OFF_DEIM_NL_S, q)} \\\\")
-    for lab, e, tag, pat in (("FNO                          ", "$0.0212\\pm0.0007$", "fno", "nl_fno_s*"),
-                             ("Spectral DeepONet ($M{=}64$) ", "$0.0267\\pm0.0001$", "spec", "nl_specFG_s*")):
-        v, t = N[tag], minutes(f"nonlinear/{pat}.json")
-        rows.append(f"{lab} & {e} & {ms(v['single_query_ms'])} & {ms(v['batched_ms_per_sample'])} & "
-                    f"{t:.0f}\\,min GPU & {ben(60 * t, v['single_query_ms'])} \\\\")
+    NL = S["nonlinear"]
+    nfiles = {}
+    for q_ in sorted((R2 / "nonlinear").glob("nl_*.json")):
+        a_ = json.loads(q_.read_text())["args"]
+        nfiles.setdefault((a_["model"], a_["loss"], a_.get("norm", "feature") if a_["model"] == "spec" else "",
+                           a_["trunk"], a_["hidden"], a_["fno_width"], a_["fno_modes"]), []).append(q_.name)
+    learned_nl = {}
+    for m_, v in NL.items():
+        if not (isinstance(v, dict) and "val" in v) or (m_.startswith("spec") and "/global" not in m_) or "|M100|" in m_:
+            continue
+        x = re.search(r"wd(\d+)md(\d+)", m_)
+        h_ = re.search(r"\|h(\d+)", m_)
+        wd, md, hd = (int(x[1]), int(x[2]), None) if x else (32, 12, int(h_[1]) if h_ else 256)
+        files = next(f for k, f in nfiles.items() if (k[0] == "fno" and m_.startswith("fno") and k[5:] == (wd, md)) or
+                     (k[0] == "spec" and m_.startswith("spec") and k[1:5] == ("field", "global", 64, hd)))
+        c = N[timing_name(m_)]
+        t, dev_ = minutes_of(files)
+        kind = "fno" if m_.startswith("fno") else "spec"
+        learned_nl[m_] = (c, t, dev_)
+        derived[f"finite strain {m_}{' <- chosen' if m_ == NL[kind + '_selected'] else ''}"] = (
+            f"val {100 * v['val'][0]:.2f}, test {100 * v['test'][0]:.2f} +- {100 * v['test'][1]:.2f} %, "
+            f"{ms(c['single_query_ms'])} / {ms(c['batched_ms_per_sample'])} ms, {param_mb(c['n_params'], kind):.1f} MB, "
+            f"{t:.0f} min {dev_}, break-even {ben(60 * t, c['single_query_ms'])}")
+    # both ends of the size search are listed: the first size tried and the one chosen on validation
+    size_ = lambda m_: (lambda x, h_: f"width {x[1]}, {x[2]} modes" if x else
+                        "width 32, 12 modes" if m_.startswith("fno") else f"width {h_[1] if h_ else 256}")(
+                            re.search(r"wd(\d+)md(\d+)", m_), re.search(r"\|h(\d+)", m_))
+    for lab, first, m_ in (("FNO", "fno|rel", NL["fno_selected"]),
+                           ("Spectral, $M{=}64$", "spec|field/global", NL["spec_selected"])):
+        for k in dict.fromkeys((first, m_)):
+            c, t, dev_ = learned_nl[k]
+            rows.append(f"{lab}, {size_(k)} & {pm(*NL[k]['test'][:2])} & {ms(c['single_query_ms'])} & "
+                        f"{ms(c['batched_ms_per_sample'])} & {t:.0f}\\,min {dev_} & {ben(60 * t, c['single_query_ms'])} \\\\")
+        lab = lab.replace(",", " ")
+        for r in (32, 48):
+            d_ = NL["paired"][f"{m_}|seedmean_vs_pod_r{r}"]
+            f_ = lambda x: f"{100 * x:.2f}"
+            pc = 100 * d_["frac_a_better"]
+            rows.append(f"{lab.split()[0]}, against $r={r}$ & ${f_(d_['mean_diff'])}$ [${f_(d_['ci95'][0])}$, ${f_(d_['ci95'][1])}$] & "
+                        f"${f_(d_['median_diff'])}$ & ${f_(d_['quantiles']['5'])}$ to ${f_(d_['quantiles']['95'])}$ & "
+                        f"${pc:.{0 if pc >= 1 else 1}f}\\%$ \\\\")
     for m_ in ("newton_fem", "pod_galerkin_r32", "pod_deim_r32_m256"):
         derived[f"increments {m_}"] = {n: ms(C[f"{m_}|n0={n}"]) for n in (1, 2, 3, 6)}
     derived["finite-strain corpus s"] = f"{corpus:.0f}"
     g = lambda r: C[f"pod_galerkin_r{r}|n0=2"]
-    fno, spec = N["fno"]["single_query_ms"], N["spec"]["single_query_ms"]
+    fno, spec = (learned_nl[NL[k]][0]["single_query_ms"] for k in ("fno_selected", "spec_selected"))
     derived["finite-strain ratios"] = (f"r32/spec {g(32) / spec:.0f}, deim/spec {q / spec:.0f}, r48/fno {g(48) / fno:.1f}, "
                                        f"r128/fno {g(128) / fno:.1f}, r128/r32 {g(128) / g(32):.2f}, r32/fno {g(32) / fno:.1f}")
 
     # ------------------------------------------------------ spread, platforms
+    x = np.array(list(again.values()))
+    off = sorted(again.items(), key=lambda kv: -abs(np.log(kv[1])))[:4]
+    derived["later / earlier passes"] = (f"{len(x)} costs timed in both: median ratio {np.median(x):.3f}, "
+                                         f"{(np.abs(x - 1) <= .1).sum()} within 10%; furthest {off}")
     d = np.array([x for _, x in dev.values()])
     over = [(x, k) for k, (m, x) in dev.items() if m >= 1]
     under = [(x, k) for k, (m, x) in dev.items() if m < 1]
@@ -241,7 +359,7 @@ def main():
     pair = {"closed form NumPy": (cf["numpy_single_ms"], X["closed_form"]["numpy_single_ms"]),
             "ROM r=32": (rom, {r["rank"]: r for r in X["rom"]}[32]["field_to_field_ms"]),
             "closed form PyTorch": (cf["torch_single_ms"], X["closed_form"]["torch_single_ms"]),
-            **{t: (lrn[t]["single_query_ms"], xl(t)) for t in lrn},
+            **{t: (lrn[t]["single_query_ms"], xl(t)) for t in lrn if any(k.split("|")[0] == t for k in X["learned"])},
             **{f"FEM {r['res'] - 1}": (fem[r["res"] - 1]["amortized_ms"], r["amortized_ms"]) for r in X["fem"]}}
     here, there = (sorted(pair, key=lambda k: pair[k][i]) for i in (0, 1))
     derived["Xeon check"] = (f"same order: {here == there}; Xeon / here "
